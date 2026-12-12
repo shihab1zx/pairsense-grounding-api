@@ -1,0 +1,4 @@
+Method,Name,Error,Occurrences,First Seen,Last Seen
+POST,POST /v1/pairs,CatchResponseError('HTTP 429'),1121,2026-12-11T15:07:48Z,2026-12-11T15:08:08Z
+POST,POST /v1/nli,"CatchResponseError('single: HTTP 429 {""detail"":""rate limit exceeded""}')",3565,2026-12-11T15:07:48Z,2026-12-11T15:08:08Z
+POST,POST /v1/nli:batch,"CatchResponseError('batch: HTTP 429 {""detail"":""rate limit exceeded""}')",855,2026-12-11T15:07:48Z,2026-12-11T15:08:08Z

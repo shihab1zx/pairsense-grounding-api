@@ -1,0 +1,35 @@
+{$DOMAIN:localhost} {
+	encode zstd gzip
+
+	@api path /v1/* /admin/* /healthz /readyz /version
+	handle @api {
+		reverse_proxy api:8000
+	}
+
+	handle /grafana/* {
+		uri strip_prefix /grafana
+		reverse_proxy grafana:3000
+	}
+
+	# Prometheus scrapes this over the private Compose network.
+	handle /metrics {
+		respond 404
+	}
+
+	handle {
+		respond "PairSense Grounding API" 200
+	}
+
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		X-Content-Type-Options "nosniff"
+		X-Frame-Options "DENY"
+		Referrer-Policy "no-referrer"
+		-Server
+	}
+
+	log {
+		output stdout
+		format json
+	}
+}

@@ -1,0 +1,28 @@
+{
+  "system": "tfidf_directional",
+  "C": 1.0,
+  "cv": [],
+  "metrics": {
+    "none": {
+      "weighted_f1": 0.6252518505565374,
+      "soft_cons": 0.8808664259927798,
+      "hard_cons": 0.6714801444043321,
+      "reversible_pairs": 277,
+      "accuracy": 0.6318181818181818
+    },
+    "reversible_only": {
+      "weighted_f1": 0.6294457421736251,
+      "soft_cons": 0.9097472924187726,
+      "hard_cons": 0.6859205776173285,
+      "reversible_pairs": 277,
+      "accuracy": 0.6363636363636364
+    },
+    "symmetric_neg": {
+      "weighted_f1": 0.642670149547689,
+      "soft_cons": 0.9350180505415162,
+      "hard_cons": 0.7003610108303249,
+      "reversible_pairs": 277,
+      "accuracy": 0.646969696969697
+    }
+  }
+}

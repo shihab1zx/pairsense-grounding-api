@@ -1,0 +1,43 @@
+# Strategic-merge patch: move the API deployment to GPU nodes and serve DeBERTa.
+# Apply AFTER 10-deployment.yaml:
+#   kubectl patch deployment pairsense-api -n pairsense --type=strategic \
+#     -p "$(cat deploy/k8s/gpu-patch.yaml)"
+#
+# Cost note: one GPU per replica. Keep HPA min=2 across zones and scale on
+# queue depth; a g5.xlarge is ~$1.01/h on-demand and ~$0.40/h spot.
+spec:
+  template:
+    spec:
+      nodeSelector:
+        k8s.amazonaws.com/accelerator: nvidia-a10g
+      tolerations:
+        - key: nvidia.com/gpu
+          operator: Exists
+          effect: NoSchedule
+      containers:
+        - name: api
+          image: ghcr.io/your-org/pairsense-api:1.0.0-gpu
+          resources:
+            requests:
+              cpu: "2"
+              memory: "8Gi"
+              nvidia.com/gpu: "1"
+            limits:
+              cpu: "4"
+              memory: "12Gi"
+              nvidia.com/gpu: "1"
+          env:
+            - name: PRIMARY_KIND
+              value: "deberta"
+            - name: PRIMARY_PATH
+              value: "/app/models/deberta_cons_l1.0"
+            - name: FALLBACK_KIND
+              value: "tfidf"
+            - name: FALLBACK_PATH
+              value: "/app/models/tfidf_directional.joblib"
+            - name: MODEL_DEVICE
+              value: "cuda"
+            - name: INFERENCE_BATCH_SIZE
+              value: "32"
+            - name: MAX_BATCH_WAIT_MS
+              value: "8"

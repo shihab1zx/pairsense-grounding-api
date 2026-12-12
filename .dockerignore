@@ -1,0 +1,10 @@
+__pycache__
+*.pyc
+.git
+.venv
+venv
+.pytest_cache
+.ruff_cache
+evidence/loadtest/*.csv
+evidence/loadtest/*.html
+docs/*.pdf

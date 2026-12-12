@@ -1,0 +1,66 @@
+name: CI
+
+on:
+  push:
+    branches: ["main", "master"]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.10", "3.12"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: pip
+      - name: Install
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e ".[dev]"
+      - name: Run tests
+        env:
+          PRIMARY_KIND: tfidf
+          PRIMARY_PATH: models/tfidf_directional.joblib
+          FALLBACK_KIND: heuristic
+          CACHE_ENABLED: "false"
+          ADMIN_TOKEN: ci-admin
+        run: pytest -q
+
+  docker:
+    runs-on: ubuntu-latest
+    needs: test
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - name: Build CPU image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: false
+          load: true
+          tags: pairsense/api:ci
+          build-args: |
+            INSTALL_DEBERTA=0
+      - name: Smoke test the container
+        run: |
+          docker run -d --name pairsense-ci -p 8000:8000 \
+            -e PRIMARY_KIND=tfidf \
+            -e PRIMARY_PATH=models/tfidf_directional.joblib \
+            -e FALLBACK_KIND=heuristic \
+            -e CACHE_ENABLED=false \
+            -e ADMIN_TOKEN=ci-admin \
+            pairsense/api:ci
+          for i in $(seq 1 30); do
+            curl -fsS http://127.0.0.1:8000/healthz && break || sleep 2
+          done
+          curl -fsS http://127.0.0.1:8000/healthz
+          curl -fsS -X POST http://127.0.0.1:8000/v1/nli \
+            -H 'content-type: application/json' \
+            -d '{"text1":"a man is playing a guitar","text2":"a man is playing an instrument"}'
+          docker logs pairsense-ci | tail -n 20
+          docker rm -f pairsense-ci

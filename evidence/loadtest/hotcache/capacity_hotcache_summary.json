@@ -1,0 +1,128 @@
+{
+  "prefix": "capacity_hotcache",
+  "thresholds": {
+    "p95_ms": 500.0,
+    "max_error_rate": 0.01
+  },
+  "max_sustained_users": 200,
+  "at_stage": {
+    "users": 200,
+    "requests": 9574,
+    "failures": 0,
+    "error_rate": 0.0,
+    "rps": 330.98176097035997,
+    "p50_ms": 78.0,
+    "p95_ms": 310.0,
+    "p99_ms": 440.0,
+    "avg_ms": 106.44921891583051,
+    "max_ms": 512.9932999989251,
+    "raw": "capacity_hotcache_u200_stats.csv",
+    "usd_per_1k_requests": null
+  },
+  "stages": [
+    {
+      "users": 25,
+      "requests": 1471,
+      "failures": 0,
+      "error_rate": 0.0,
+      "rps": 52.08599598203567,
+      "p50_ms": 11.0,
+      "p95_ms": 45.0,
+      "p99_ms": 59.0,
+      "avg_ms": 16.213338953024376,
+      "max_ms": 72.0456999988528,
+      "raw": "capacity_hotcache_u25_stats.csv"
+    },
+    {
+      "users": 50,
+      "requests": 2939,
+      "failures": 0,
+      "error_rate": 0.0,
+      "rps": 101.31578010362136,
+      "p50_ms": 8.0,
+      "p95_ms": 28.0,
+      "p99_ms": 48.0,
+      "avg_ms": 10.95939612106156,
+      "max_ms": 257.9987999924924,
+      "raw": "capacity_hotcache_u50_stats.csv"
+    },
+    {
+      "users": 100,
+      "requests": 5593,
+      "failures": 0,
+      "error_rate": 0.0,
+      "rps": 196.00560004487147,
+      "p50_ms": 15.0,
+      "p95_ms": 76.0,
+      "p99_ms": 150.0,
+      "avg_ms": 24.977691239118105,
+      "max_ms": 512.4165000015637,
+      "raw": "capacity_hotcache_u100_stats.csv"
+    },
+    {
+      "users": 150,
+      "requests": 7954,
+      "failures": 0,
+      "error_rate": 0.0,
+      "rps": 279.8972032608376,
+      "p50_ms": 31.0,
+      "p95_ms": 140.0,
+      "p99_ms": 380.0,
+      "avg_ms": 47.11455730458235,
+      "max_ms": 491.2683000002289,
+      "raw": "capacity_hotcache_u150_stats.csv"
+    },
+    {
+      "users": 200,
+      "requests": 9574,
+      "failures": 0,
+      "error_rate": 0.0,
+      "rps": 330.98176097035997,
+      "p50_ms": 78.0,
+      "p95_ms": 310.0,
+      "p99_ms": 440.0,
+      "avg_ms": 106.44921891583051,
+      "max_ms": 512.9932999989251,
+      "raw": "capacity_hotcache_u200_stats.csv"
+    },
+    {
+      "users": 250,
+      "requests": 8163,
+      "failures": 0,
+      "error_rate": 0.0,
+      "rps": 277.3363757350084,
+      "p50_ms": 300.0,
+      "p95_ms": 710.0,
+      "p99_ms": 870.0,
+      "avg_ms": 327.3752580790308,
+      "max_ms": 1033.3800000080373,
+      "raw": "capacity_hotcache_u250_stats.csv"
+    },
+    {
+      "users": 300,
+      "requests": 9672,
+      "failures": 0,
+      "error_rate": 0.0,
+      "rps": 335.1128864121584,
+      "p50_ms": 330.0,
+      "p95_ms": 670.0,
+      "p99_ms": 770.0,
+      "avg_ms": 328.1829909221853,
+      "max_ms": 968.7340999953449,
+      "raw": "capacity_hotcache_u300_stats.csv"
+    },
+    {
+      "users": 400,
+      "requests": 8673,
+      "failures": 0,
+      "error_rate": 0.0,
+      "rps": 298.11758822130787,
+      "p50_ms": 710.0,
+      "p95_ms": 1300.0,
+      "p99_ms": 1400.0,
+      "avg_ms": 683.4805398592387,
+      "max_ms": 2134.8332000052324,
+      "raw": "capacity_hotcache_u400_stats.csv"
+    }
+  ]
+}

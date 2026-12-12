@@ -1,0 +1,246 @@
+<!doctype html><html><head><meta charset="utf-8">
+<title>Business Plan</title><style>
+@page { size: A4; margin: 16mm 15mm 17mm 15mm; }
+* { box-sizing: border-box; }
+body {
+  font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+  font-size: 10.4pt; line-height: 1.46; color: #1d2733;
+  max-width: 100%; margin: 0;
+}
+h1 { font-size: 21pt; margin: 0 0 10pt; color: #14315c; letter-spacing: -0.2pt; }
+h2 { font-size: 14.5pt; margin: 20pt 0 7pt; color: #14315c; border-bottom: 1.5pt solid #dbe4f0; padding-bottom: 3pt; page-break-after: avoid; }
+h3 { font-size: 11.8pt; margin: 14pt 0 5pt; color: #24456f; page-break-after: avoid; }
+p, ul, ol { margin: 0 0 7pt; }
+li { margin: 2pt 0; }
+a { color: #2f6feb; text-decoration: none; }
+hr { border: none; border-top: 1pt solid #dbe4f0; margin: 14pt 0; }
+blockquote { margin: 8pt 0; padding: 6pt 10pt; border-left: 3pt solid #2f6feb; background: #f4f8ff; color: #33465f; }
+code { font-family: "Cascadia Mono", Consolas, monospace; font-size: 8.9pt; background: #f1f4f8; padding: 1pt 3pt; border-radius: 2pt; }
+pre { background: #0f1b2d; color: #e8eef7; padding: 8pt 10pt; border-radius: 4pt; overflow: auto; page-break-inside: avoid; }
+pre code { background: transparent; color: inherit; padding: 0; font-size: 8.4pt; line-height: 1.35; }
+table { border-collapse: collapse; width: 100%; margin: 8pt 0 12pt; font-size: 8.6pt; page-break-inside: auto; }
+th { background: #eef3fa; color: #14315c; font-weight: 600; text-align: left; }
+th, td { border: 0.6pt solid #c9d5e6; padding: 3.6pt 5pt; vertical-align: top; }
+tr { page-break-inside: avoid; }
+img { max-width: 100%; height: auto; display: block; margin: 8pt auto 4pt; page-break-inside: avoid; }
+figure { margin: 8pt 0; page-break-inside: avoid; }
+strong { color: #12253f; }
+.doc-break { page-break-before: always; }
+.cover { height: 250mm; display: flex; flex-direction: column; justify-content: center; text-align: left; page-break-after: always; }
+.cover .kicker { color: #2f6feb; font-weight: 700; letter-spacing: 1.6pt; font-size: 9.5pt; text-transform: uppercase; }
+.cover h1 { font-size: 34pt; line-height: 1.1; margin: 10pt 0 12pt; }
+.cover .sub { font-size: 14pt; color: #33465f; margin-bottom: 22pt; }
+.cover .meta { font-size: 10pt; color: #5b6675; border-top: 1pt solid #dbe4f0; padding-top: 10pt; }
+.cover .meta b { color: #1d2733; }
+
+/* Compact variant for the 1-2 page business plan. */
+.compact { font-size: 9.9pt; line-height: 1.4; }
+.compact h1 { font-size: 19pt; margin-bottom: 7pt; }
+.compact h2 { font-size: 13pt; margin: 14pt 0 5pt; }
+.compact p, .compact ul, .compact ol { margin-bottom: 5pt; }
+.compact li { margin: 1pt 0; }
+.compact table { font-size: 8.2pt; margin: 6pt 0 9pt; }
+.compact th, .compact td { padding: 2.8pt 4.4pt; }
+</style></head><body class="compact"><h1>PairSense — Business Plan</h1>
+<p><strong>One-liner:</strong> Directional claim verification for RAG and AI observability — a
+fast, cheap API that tells you whether one phrase actually supports another, and
+stays consistent when you reverse the order.</p>
+<p><strong>Stage:</strong> pre-seed · <strong>Team:</strong> 3 (2 ML, 1 backend) · <strong>Traction:</strong> SemEval-2027
+Track 1 system (<code>cons_l1.0</code>, research dev weighted F1 <strong>0.822</strong>; default CPU
+model <strong>0.629</strong> on <code>/v1/pairs</code>), plus a serving stack, failure drill and cost model.</p>
+<h2>1. Problem</h2>
+<p>Every RAG pipeline, agent and observability product asks the same question:
+<em>does this sentence support that claim?</em> Teams answer it badly today:</p>
+<ol>
+<li><strong>LLM judge.</strong> Flexible but slow and costly; one judgement can cost more than
+   the answer it checks, and verdicts flip when the pair is swapped.</li>
+<li><strong>Generic NLI model.</strong> Cheap but sentence-level and direction-blind: it
+   returns "contradiction" for both orders and gives no calibrated confidence.</li>
+<li><strong>Home-grown classifier.</strong> Works until someone has to own serving, fallbacks,
+   monitoring and drift.</li>
+</ol>
+<p>So grounding is skipped, sampled, or run on a fraction of traffic — and
+hallucination risk stays in production.</p>
+<h2>2. Product</h2>
+<p><strong>PairSense Grounding API</strong> exposes the Track 1 model as a small, predictable
+service: <code>POST /v1/nli</code> (ordered pair → 4 labels + probabilities),
+<code>POST /v1/nli:batch</code> (up to 64 pairs), and <code>POST /v1/pairs</code> (both directions,
+enforcing the reversal algebra: <code>FORWARD</code> ↔ <code>BACKWARD</code>, <code>EQUIVALENCE</code> fixed,
+<code>NEGATIVE_OTHER</code> symmetric). Responses carry <code>model_tier</code>, <code>degraded</code>, <code>cached</code>,
+<code>latency_ms</code> and a request id, so callers can route on quality and cost.</p>
+<p>The service degrades instead of failing: the GPU configuration runs DeBERTa -&gt;
+TF-IDF -&gt; lexical heuristic; the default configuration runs TF-IDF -&gt; heuristic.
+Every claim check returns an answer, and the caller sees which rung produced it.</p>
+<h2>3. Market and model</h2>
+<p><strong>Beachhead:</strong> teams running 10M–1B monthly model calls — developer tools,
+support, enterprise search, and AI-observability vendors that need a
+verification primitive inside their product. <strong>Why now:</strong> RAG/agent stacks
+standardized in 2024–2026, and evaluation plus guardrails moved from demos to
+procurement requirements (EU AI Act transparency, enterprise AI governance).
+Teams need a cheap, auditable check on <em>all</em> traffic, not a sample.</p>
+<p><strong>Bottom-up:</strong> ~50,000 product teams run a production RAG/agent feature. At $200
+average monthly verification spend, the serviceable market is ~<strong>$120M ARR</strong>;
+adjacent LLM-evaluation spend is larger, but PairSense wins the narrow,
+high-frequency "does A support B" slice.</p>
+<table>
+<thead>
+<tr>
+<th>Plan</th>
+<th style="text-align: right;">Price</th>
+<th style="text-align: right;">Included</th>
+<th style="text-align: right;">Overage</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Free</td>
+<td style="text-align: right;">$0</td>
+<td style="text-align: right;">10k requests / month</td>
+<td style="text-align: right;">—</td>
+</tr>
+<tr>
+<td>Starter</td>
+<td style="text-align: right;">$49 / mo</td>
+<td style="text-align: right;">250k requests</td>
+<td style="text-align: right;">$0.20 / 1k</td>
+</tr>
+<tr>
+<td>Growth</td>
+<td style="text-align: right;">$299 / mo</td>
+<td style="text-align: right;">2M requests</td>
+<td style="text-align: right;">$0.10 / 1k</td>
+</tr>
+<tr>
+<td>Enterprise</td>
+<td style="text-align: right;">from $1,500 / mo</td>
+<td style="text-align: right;">20M + SLA + VPC</td>
+<td style="text-align: right;">custom</td>
+</tr>
+</tbody>
+</table>
+<p>Gross margin is structurally high: modelled serving cost is <strong>$0.008–$0.012 per
+1k requests</strong> at planning load (AWS list prices × measured throughput, including
+idle capacity), against a $0.10–$0.20 list price. The GPU instance dominates the
+bill and falls per request as utilization rises.</p>
+<h2>4. Go-to-market</h2>
+<ol>
+<li><strong>Developer-first launch:</strong> open docs, a public benchmark on the official
+   DiCo-NLI dev split, and a free tier with no sales call.</li>
+<li><strong>Integrations:</strong> drop-in callbacks for LangChain, LlamaIndex and Langfuse —
+   a "grounding check" node is the natural insertion point.</li>
+<li><strong>Design partners:</strong> five RAG/observability teams get free usage and a shared
+   Slack channel in exchange for weekly feedback and a logo.</li>
+<li><strong>Content:</strong> publish directional-consistency comparisons against LLM judges;
+   consistency is the demo that makes the problem obvious.</li>
+<li><strong>Land and expand:</strong> one check per generated answer, then offline eval,
+   regression suites and every agent step.</li>
+</ol>
+<h2>5. Competition and moat</h2>
+<table>
+<thead>
+<tr>
+<th>Alternative</th>
+<th>Weakness PairSense exploits</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>LLM-as-judge (OpenAI, Anthropic, Gemini)</td>
+<td>10–100× cost per check, direction-inconsistent, slow</td>
+</tr>
+<tr>
+<td>Raw self-hosted NLI</td>
+<td>serving, batching, fallbacks and monitoring are the hard part</td>
+</tr>
+<tr>
+<td>Eval platforms (LangSmith, Langfuse, Braintrust)</td>
+<td>strong dashboards, but they call out for the verification primitive</td>
+</tr>
+<tr>
+<td>Cloud NLP APIs</td>
+<td>generic, not phrase-level, not reversal-consistent</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Moat:</strong> (1) a model trained and decoded for <em>directional</em> consistency with
+published Track 1 metrics; (2) a serving stack that makes a GPU model cost less
+than a cent per thousand calls; (3) evaluation data and customer feedback that
+sharpen calibration on real claim distributions.</p>
+<h2>6. Milestones and financials</h2>
+<table>
+<thead>
+<tr>
+<th>Quarter</th>
+<th>Milestone</th>
+<th style="text-align: right;">Paying customers</th>
+<th style="text-align: right;">MRR</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Q1</td>
+<td>API GA, 5 design partners, public benchmark</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">$0</td>
+</tr>
+<tr>
+<td>Q2</td>
+<td>LangChain/Langfuse integrations, self-serve billing</td>
+<td style="text-align: right;">15</td>
+<td style="text-align: right;">~$1.8k</td>
+</tr>
+<tr>
+<td>Q3</td>
+<td>Enterprise pilot, SOC 2 readiness, multi-region</td>
+<td style="text-align: right;">30</td>
+<td style="text-align: right;">~$4.0k</td>
+</tr>
+<tr>
+<td>Q4</td>
+<td>3 enterprise contracts, usage-based expansion</td>
+<td style="text-align: right;">45</td>
+<td style="text-align: right;">~$8–10k</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Cost base:</strong> infrastructure ~$620/month at launch and ~$1,230/month at growth
+(<code>docs/COSTS.md</code>); two ML engineers and one backend engineer. Break-even is ~13
+Starter customers at launch and ~4 Growth customers at scale (~9 at a $150
+blended ARPU).</p>
+<p><strong>Ask:</strong> <strong>$300k pre-seed</strong> for 18 months of runway (3 people, GPU credits,
+security review), plus AWS Activate and NVIDIA Inception credits. Use of funds:
+55% engineering, 20% GTM, 15% infrastructure/security, 10% legal and ops.</p>
+<h2>7. Risks and team</h2>
+<table>
+<thead>
+<tr>
+<th>Risk</th>
+<th>Mitigation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>LLM judges get dramatically cheaper</td>
+<td>compete on latency, consistency and per-check price; stay 10× cheaper</td>
+</tr>
+<tr>
+<td>Model quality plateaus</td>
+<td>fallback ladder + human-in-the-loop calibration; per-domain adapters</td>
+</tr>
+<tr>
+<td>Platform bundles the feature</td>
+<td>be the neutral primitive inside every observability vendor; integrations first</td>
+</tr>
+<tr>
+<td>GPU supply/price</td>
+<td>TF-IDF fallback already meets the SLO at lower quality; spot + multi-AZ</td>
+</tr>
+<tr>
+<td>Data sensitivity</td>
+<td>no request logging by default, per-tenant retention, DPA before enterprise</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Why this team:</strong> we built and evaluated the Track 1 system, own its
+consistency decoding, and shipped the serving stack and cost model. Model
+quality, batching, fallback and unit economics are de-risked; next is distribution.</p></body></html>

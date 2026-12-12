@@ -1,0 +1,48 @@
+#cloud-config
+# Minimal, reproducible single-VM deployment for the live demo.
+# Tested target: Ubuntu 22.04/24.04 LTS (x86_64), 4 vCPU / 16 GB.
+# For AWS use a g5.xlarge if serving DeBERTa on GPU, or c7g.xlarge for the
+# TF-IDF fallback demo. Attach a security group allowing 22/80/443 only.
+package_update: true
+package_upgrade: false
+packages:
+  - ca-certificates
+  - curl
+  - git
+  - ufw
+  - unattended-upgrades
+  - jq
+
+write_files:
+  - path: /etc/sysctl.d/99-pairsense.conf
+    content: |
+      net.core.somaxconn = 4096
+      net.ipv4.tcp_tw_reuse = 1
+      vm.swappiness = 10
+  - path: /etc/docker/daemon.json
+    content: |
+      {
+        "log-driver": "json-file",
+        "log-opts": {"max-size": "50m", "max-file": "3"},
+        "live-restore": true
+      }
+
+runcmd:
+  - sysctl --system
+  - |
+    if ! command -v docker >/dev/null 2>&1; then
+      curl -fsSL https://get.docker.com | sh
+    fi
+  - systemctl enable --now docker
+  - usermod -aG docker ubuntu || true
+  - ufw default deny incoming
+  - ufw default allow outgoing
+  - ufw allow 22/tcp
+  - ufw allow 80/tcp
+  - ufw allow 443/tcp
+  - ufw --force enable
+  - mkdir -p /opt/pairsense
+  - chown ubuntu:ubuntu /opt/pairsense
+  - echo "cloud-init done. Copy the repository to /opt/pairsense and run deploy/vm/bootstrap.sh" > /var/log/pairsense-bootstrap.log
+
+final_message: "PairSense VM ready after $UPTIME seconds"

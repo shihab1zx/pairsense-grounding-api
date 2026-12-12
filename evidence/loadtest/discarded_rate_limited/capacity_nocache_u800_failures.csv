@@ -1,0 +1,8 @@
+Method,Name,Error,Occurrences,First Seen,Last Seen
+POST,POST /v1/pairs,CatchResponseError('HTTP 0'),29,2026-12-11T15:08:25Z,2026-12-11T15:08:29Z
+POST,POST /v1/nli:batch,CatchResponseError('batch: HTTP 0 '),33,2026-12-11T15:08:25Z,2026-12-11T15:08:30Z
+POST,POST /v1/pairs,CatchResponseError('HTTP 429'),679,2026-12-11T15:08:27Z,2026-12-11T15:08:43Z
+POST,POST /v1/nli,CatchResponseError('single: HTTP 0 '),107,2026-12-11T15:08:25Z,2026-12-11T15:08:30Z
+GET,GET /readyz,CatchResponseError('HTTP 0'),8,2026-12-11T15:08:25Z,2026-12-11T15:08:29Z
+POST,POST /v1/nli,"CatchResponseError('single: HTTP 429 {""detail"":""rate limit exceeded""}')",1993,2026-12-11T15:08:27Z,2026-12-11T15:08:44Z
+POST,POST /v1/nli:batch,"CatchResponseError('batch: HTTP 429 {""detail"":""rate limit exceeded""}')",491,2026-12-11T15:08:27Z,2026-12-11T15:08:44Z

@@ -1,0 +1,306 @@
+﻿# HELP python_gc_objects_collected_total Objects collected during gc
+# TYPE python_gc_objects_collected_total counter
+python_gc_objects_collected_total{generation="0"} 701912.0
+python_gc_objects_collected_total{generation="1"} 636428.0
+python_gc_objects_collected_total{generation="2"} 741636.0
+# HELP python_gc_objects_uncollectable_total Uncollectable objects found during GC
+# TYPE python_gc_objects_uncollectable_total counter
+python_gc_objects_uncollectable_total{generation="0"} 0.0
+python_gc_objects_uncollectable_total{generation="1"} 0.0
+python_gc_objects_uncollectable_total{generation="2"} 0.0
+# HELP python_gc_collections_total Number of times this generation was collected
+# TYPE python_gc_collections_total counter
+python_gc_collections_total{generation="0"} 9343.0
+python_gc_collections_total{generation="1"} 849.0
+python_gc_collections_total{generation="2"} 70.0
+# HELP python_info Python platform information
+# TYPE python_info gauge
+python_info{implementation="CPython",major="3",minor="12",patchlevel="2",version="3.12.2"} 1.0
+# HELP pairsense_requests_total HTTP requests handled, by endpoint and status code.
+# TYPE pairsense_requests_total counter
+pairsense_requests_total{endpoint="/health",method="GET",status="404"} 39.0
+pairsense_requests_total{endpoint="/healthz",method="GET",status="200"} 1.0
+pairsense_requests_total{endpoint="/v1/nli",method="POST",status="200"} 26313.0
+pairsense_requests_total{endpoint="/v1/nli:batch",method="POST",status="200"} 6611.0
+pairsense_requests_total{endpoint="/v1/pairs",method="POST",status="200"} 8949.0
+pairsense_requests_total{endpoint="/readyz",method="GET",status="200"} 2268.0
+pairsense_requests_total{endpoint="/v1/nli",method="POST",status="503"} 1211.0
+pairsense_requests_total{endpoint="/v1/pairs",method="POST",status="503"} 415.0
+pairsense_requests_total{endpoint="/v1/nli:batch",method="POST",status="503"} 394.0
+pairsense_requests_total{endpoint="/v1/nli",method="POST",status="500"} 103.0
+pairsense_requests_total{endpoint="/v1/nli:batch",method="POST",status="500"} 26.0
+pairsense_requests_total{endpoint="/v1/pairs",method="POST",status="500"} 36.0
+pairsense_requests_total{endpoint="/admin/model",method="POST",status="200"} 2.0
+pairsense_requests_total{endpoint="/metrics",method="GET",status="200"} 2.0
+# HELP pairsense_requests_created HTTP requests handled, by endpoint and status code.
+# TYPE pairsense_requests_created gauge
+pairsense_requests_created{endpoint="/health",method="GET",status="404"} 1.7970036096784775e+09
+pairsense_requests_created{endpoint="/healthz",method="GET",status="200"} 1.797003649381914e+09
+pairsense_requests_created{endpoint="/v1/nli",method="POST",status="200"} 1.7970036495961897e+09
+pairsense_requests_created{endpoint="/v1/nli:batch",method="POST",status="200"} 1.7970037444462001e+09
+pairsense_requests_created{endpoint="/v1/pairs",method="POST",status="200"} 1.7970037447389412e+09
+pairsense_requests_created{endpoint="/readyz",method="GET",status="200"} 1.7970037458167946e+09
+pairsense_requests_created{endpoint="/v1/nli",method="POST",status="503"} 1.7970039300201964e+09
+pairsense_requests_created{endpoint="/v1/pairs",method="POST",status="503"} 1.7970039300843344e+09
+pairsense_requests_created{endpoint="/v1/nli:batch",method="POST",status="503"} 1.7970039300853512e+09
+pairsense_requests_created{endpoint="/v1/nli",method="POST",status="500"} 1.7970039702974784e+09
+pairsense_requests_created{endpoint="/v1/nli:batch",method="POST",status="500"} 1.7970039706038094e+09
+pairsense_requests_created{endpoint="/v1/pairs",method="POST",status="500"} 1.797003970607923e+09
+pairsense_requests_created{endpoint="/admin/model",method="POST",status="200"} 1.7970042319345396e+09
+pairsense_requests_created{endpoint="/metrics",method="GET",status="200"} 1.7970043023851998e+09
+# HELP pairsense_request_duration_seconds End-to-end HTTP request latency.
+# TYPE pairsense_request_duration_seconds histogram
+pairsense_request_duration_seconds_bucket{endpoint="/health",le="0.005"} 34.0
+pairsense_request_duration_seconds_bucket{endpoint="/health",le="0.01"} 34.0
+pairsense_request_duration_seconds_bucket{endpoint="/health",le="0.025"} 35.0
+pairsense_request_duration_seconds_bucket{endpoint="/health",le="0.05"} 35.0
+pairsense_request_duration_seconds_bucket{endpoint="/health",le="0.075"} 36.0
+pairsense_request_duration_seconds_bucket{endpoint="/health",le="0.1"} 38.0
+pairsense_request_duration_seconds_bucket{endpoint="/health",le="0.15"} 38.0
+pairsense_request_duration_seconds_bucket{endpoint="/health",le="0.2"} 38.0
+pairsense_request_duration_seconds_bucket{endpoint="/health",le="0.3"} 38.0
+pairsense_request_duration_seconds_bucket{endpoint="/health",le="0.5"} 38.0
+pairsense_request_duration_seconds_bucket{endpoint="/health",le="0.75"} 38.0
+pairsense_request_duration_seconds_bucket{endpoint="/health",le="1.0"} 39.0
+pairsense_request_duration_seconds_bucket{endpoint="/health",le="2.0"} 39.0
+pairsense_request_duration_seconds_bucket{endpoint="/health",le="5.0"} 39.0
+pairsense_request_duration_seconds_bucket{endpoint="/health",le="+Inf"} 39.0
+pairsense_request_duration_seconds_count{endpoint="/health"} 39.0
+pairsense_request_duration_seconds_sum{endpoint="/health"} 1.1332132000243291
+pairsense_request_duration_seconds_bucket{endpoint="/healthz",le="0.005"} 0.0
+pairsense_request_duration_seconds_bucket{endpoint="/healthz",le="0.01"} 1.0
+pairsense_request_duration_seconds_bucket{endpoint="/healthz",le="0.025"} 1.0
+pairsense_request_duration_seconds_bucket{endpoint="/healthz",le="0.05"} 1.0
+pairsense_request_duration_seconds_bucket{endpoint="/healthz",le="0.075"} 1.0
+pairsense_request_duration_seconds_bucket{endpoint="/healthz",le="0.1"} 1.0
+pairsense_request_duration_seconds_bucket{endpoint="/healthz",le="0.15"} 1.0
+pairsense_request_duration_seconds_bucket{endpoint="/healthz",le="0.2"} 1.0
+pairsense_request_duration_seconds_bucket{endpoint="/healthz",le="0.3"} 1.0
+pairsense_request_duration_seconds_bucket{endpoint="/healthz",le="0.5"} 1.0
+pairsense_request_duration_seconds_bucket{endpoint="/healthz",le="0.75"} 1.0
+pairsense_request_duration_seconds_bucket{endpoint="/healthz",le="1.0"} 1.0
+pairsense_request_duration_seconds_bucket{endpoint="/healthz",le="2.0"} 1.0
+pairsense_request_duration_seconds_bucket{endpoint="/healthz",le="5.0"} 1.0
+pairsense_request_duration_seconds_bucket{endpoint="/healthz",le="+Inf"} 1.0
+pairsense_request_duration_seconds_count{endpoint="/healthz"} 1.0
+pairsense_request_duration_seconds_sum{endpoint="/healthz"} 0.005187499991734512
+pairsense_request_duration_seconds_bucket{endpoint="/v1/nli",le="0.005"} 420.0
+pairsense_request_duration_seconds_bucket{endpoint="/v1/nli",le="0.01"} 1784.0
+pairsense_request_duration_seconds_bucket{endpoint="/v1/nli",le="0.025"} 6637.0
+pairsense_request_duration_seconds_bucket{endpoint="/v1/nli",le="0.05"} 9591.0
+pairsense_request_duration_seconds_bucket{endpoint="/v1/nli",le="0.075"} 10843.0
+pairsense_request_duration_seconds_bucket{endpoint="/v1/nli",le="0.1"} 11597.0
+pairsense_request_duration_seconds_bucket{endpoint="/v1/nli",le="0.15"} 13081.0
+pairsense_request_duration_seconds_bucket{endpoint="/v1/nli",le="0.2"} 14326.0
+pairsense_request_duration_seconds_bucket{endpoint="/v1/nli",le="0.3"} 16198.0
+pairsense_request_duration_seconds_bucket{endpoint="/v1/nli",le="0.5"} 20054.0
+pairsense_request_duration_seconds_bucket{endpoint="/v1/nli",le="0.75"} 23502.0
+pairsense_request_duration_seconds_bucket{endpoint="/v1/nli",le="1.0"} 25535.0
+pairsense_request_duration_seconds_bucket{endpoint="/v1/nli",le="2.0"} 27317.0
+pairsense_request_duration_seconds_bucket{endpoint="/v1/nli",le="5.0"} 27624.0
+pairsense_request_duration_seconds_bucket{endpoint="/v1/nli",le="+Inf"} 27627.0
+pairsense_request_duration_seconds_count{endpoint="/v1/nli"} 27627.0
+pairsense_request_duration_seconds_sum{endpoint="/v1/nli"} 9837.416192000295
+pairsense_request_duration_seconds_bucket{endpoint="/v1/nli:batch",le="0.005"} 31.0
+pairsense_request_duration_seconds_bucket{endpoint="/v1/nli:batch",le="0.01"} 313.0
+pairsense_request_duration_seconds_bucket{endpoint="/v1/nli:batch",le="0.025"} 1475.0
+pairsense_request_duration_seconds_bucket{endpoint="/v1/nli:batch",le="0.05"} 2271.0
+pairsense_request_duration_seconds_bucket{endpoint="/v1/nli:batch",le="0.075"} 2615.0
+pairsense_request_duration_seconds_bucket{endpoint="/v1/nli:batch",le="0.1"} 2818.0
+pairsense_request_duration_seconds_bucket{endpoint="/v1/nli:batch",le="0.15"} 3138.0
+pairsense_request_duration_seconds_bucket{endpoint="/v1/nli:batch",le="0.2"} 3396.0
+pairsense_request_duration_seconds_bucket{endpoint="/v1/nli:batch",le="0.3"} 3814.0
+pairsense_request_duration_seconds_bucket{endpoint="/v1/nli:batch",le="0.5"} 4718.0
+pairsense_request_duration_seconds_bucket{endpoint="/v1/nli:batch",le="0.75"} 5601.0
+pairsense_request_duration_seconds_bucket{endpoint="/v1/nli:batch",le="1.0"} 6323.0
+pairsense_request_duration_seconds_bucket{endpoint="/v1/nli:batch",le="2.0"} 6928.0
+pairsense_request_duration_seconds_bucket{endpoint="/v1/nli:batch",le="5.0"} 7028.0
+pairsense_request_duration_seconds_bucket{endpoint="/v1/nli:batch",le="+Inf"} 7031.0
+pairsense_request_duration_seconds_count{endpoint="/v1/nli:batch"} 7031.0
+pairsense_request_duration_seconds_sum{endpoint="/v1/nli:batch"} 2935.045635500501
+pairsense_request_duration_seconds_bucket{endpoint="/v1/pairs",le="0.005"} 89.0
+pairsense_request_duration_seconds_bucket{endpoint="/v1/pairs",le="0.01"} 489.0
+pairsense_request_duration_seconds_bucket{endpoint="/v1/pairs",le="0.025"} 2061.0
+pairsense_request_duration_seconds_bucket{endpoint="/v1/pairs",le="0.05"} 3012.0
+pairsense_request_duration_seconds_bucket{endpoint="/v1/pairs",le="0.075"} 3439.0
+pairsense_request_duration_seconds_bucket{endpoint="/v1/pairs",le="0.1"} 3721.0
+pairsense_request_duration_seconds_bucket{endpoint="/v1/pairs",le="0.15"} 4152.0
+pairsense_request_duration_seconds_bucket{endpoint="/v1/pairs",le="0.2"} 4533.0
+pairsense_request_duration_seconds_bucket{endpoint="/v1/pairs",le="0.3"} 5158.0
+pairsense_request_duration_seconds_bucket{endpoint="/v1/pairs",le="0.5"} 6334.0
+pairsense_request_duration_seconds_bucket{endpoint="/v1/pairs",le="0.75"} 7525.0
+pairsense_request_duration_seconds_bucket{endpoint="/v1/pairs",le="1.0"} 8478.0
+pairsense_request_duration_seconds_bucket{endpoint="/v1/pairs",le="2.0"} 9263.0
+pairsense_request_duration_seconds_bucket{endpoint="/v1/pairs",le="5.0"} 9386.0
+pairsense_request_duration_seconds_bucket{endpoint="/v1/pairs",le="+Inf"} 9400.0
+pairsense_request_duration_seconds_count{endpoint="/v1/pairs"} 9400.0
+pairsense_request_duration_seconds_sum{endpoint="/v1/pairs"} 3895.677850900247
+pairsense_request_duration_seconds_bucket{endpoint="/readyz",le="0.005"} 724.0
+pairsense_request_duration_seconds_bucket{endpoint="/readyz",le="0.01"} 851.0
+pairsense_request_duration_seconds_bucket{endpoint="/readyz",le="0.025"} 1077.0
+pairsense_request_duration_seconds_bucket{endpoint="/readyz",le="0.05"} 1393.0
+pairsense_request_duration_seconds_bucket{endpoint="/readyz",le="0.075"} 1737.0
+pairsense_request_duration_seconds_bucket{endpoint="/readyz",le="0.1"} 2003.0
+pairsense_request_duration_seconds_bucket{endpoint="/readyz",le="0.15"} 2137.0
+pairsense_request_duration_seconds_bucket{endpoint="/readyz",le="0.2"} 2195.0
+pairsense_request_duration_seconds_bucket{endpoint="/readyz",le="0.3"} 2226.0
+pairsense_request_duration_seconds_bucket{endpoint="/readyz",le="0.5"} 2251.0
+pairsense_request_duration_seconds_bucket{endpoint="/readyz",le="0.75"} 2262.0
+pairsense_request_duration_seconds_bucket{endpoint="/readyz",le="1.0"} 2263.0
+pairsense_request_duration_seconds_bucket{endpoint="/readyz",le="2.0"} 2268.0
+pairsense_request_duration_seconds_bucket{endpoint="/readyz",le="5.0"} 2268.0
+pairsense_request_duration_seconds_bucket{endpoint="/readyz",le="+Inf"} 2268.0
+pairsense_request_duration_seconds_count{endpoint="/readyz"} 2268.0
+pairsense_request_duration_seconds_sum{endpoint="/readyz"} 119.05449760015472
+pairsense_request_duration_seconds_bucket{endpoint="/admin/model",le="0.005"} 0.0
+pairsense_request_duration_seconds_bucket{endpoint="/admin/model",le="0.01"} 2.0
+pairsense_request_duration_seconds_bucket{endpoint="/admin/model",le="0.025"} 2.0
+pairsense_request_duration_seconds_bucket{endpoint="/admin/model",le="0.05"} 2.0
+pairsense_request_duration_seconds_bucket{endpoint="/admin/model",le="0.075"} 2.0
+pairsense_request_duration_seconds_bucket{endpoint="/admin/model",le="0.1"} 2.0
+pairsense_request_duration_seconds_bucket{endpoint="/admin/model",le="0.15"} 2.0
+pairsense_request_duration_seconds_bucket{endpoint="/admin/model",le="0.2"} 2.0
+pairsense_request_duration_seconds_bucket{endpoint="/admin/model",le="0.3"} 2.0
+pairsense_request_duration_seconds_bucket{endpoint="/admin/model",le="0.5"} 2.0
+pairsense_request_duration_seconds_bucket{endpoint="/admin/model",le="0.75"} 2.0
+pairsense_request_duration_seconds_bucket{endpoint="/admin/model",le="1.0"} 2.0
+pairsense_request_duration_seconds_bucket{endpoint="/admin/model",le="2.0"} 2.0
+pairsense_request_duration_seconds_bucket{endpoint="/admin/model",le="5.0"} 2.0
+pairsense_request_duration_seconds_bucket{endpoint="/admin/model",le="+Inf"} 2.0
+pairsense_request_duration_seconds_count{endpoint="/admin/model"} 2.0
+pairsense_request_duration_seconds_sum{endpoint="/admin/model"} 0.014720199993462302
+pairsense_request_duration_seconds_bucket{endpoint="/metrics",le="0.005"} 2.0
+pairsense_request_duration_seconds_bucket{endpoint="/metrics",le="0.01"} 2.0
+pairsense_request_duration_seconds_bucket{endpoint="/metrics",le="0.025"} 2.0
+pairsense_request_duration_seconds_bucket{endpoint="/metrics",le="0.05"} 2.0
+pairsense_request_duration_seconds_bucket{endpoint="/metrics",le="0.075"} 2.0
+pairsense_request_duration_seconds_bucket{endpoint="/metrics",le="0.1"} 2.0
+pairsense_request_duration_seconds_bucket{endpoint="/metrics",le="0.15"} 2.0
+pairsense_request_duration_seconds_bucket{endpoint="/metrics",le="0.2"} 2.0
+pairsense_request_duration_seconds_bucket{endpoint="/metrics",le="0.3"} 2.0
+pairsense_request_duration_seconds_bucket{endpoint="/metrics",le="0.5"} 2.0
+pairsense_request_duration_seconds_bucket{endpoint="/metrics",le="0.75"} 2.0
+pairsense_request_duration_seconds_bucket{endpoint="/metrics",le="1.0"} 2.0
+pairsense_request_duration_seconds_bucket{endpoint="/metrics",le="2.0"} 2.0
+pairsense_request_duration_seconds_bucket{endpoint="/metrics",le="5.0"} 2.0
+pairsense_request_duration_seconds_bucket{endpoint="/metrics",le="+Inf"} 2.0
+pairsense_request_duration_seconds_count{endpoint="/metrics"} 2.0
+pairsense_request_duration_seconds_sum{endpoint="/metrics"} 0.00841470000159461
+# HELP pairsense_request_duration_seconds_created End-to-end HTTP request latency.
+# TYPE pairsense_request_duration_seconds_created gauge
+pairsense_request_duration_seconds_created{endpoint="/health"} 1.7970036096784775e+09
+pairsense_request_duration_seconds_created{endpoint="/healthz"} 1.797003649381914e+09
+pairsense_request_duration_seconds_created{endpoint="/v1/nli"} 1.7970036495961897e+09
+pairsense_request_duration_seconds_created{endpoint="/v1/nli:batch"} 1.7970037444462001e+09
+pairsense_request_duration_seconds_created{endpoint="/v1/pairs"} 1.7970037447389412e+09
+pairsense_request_duration_seconds_created{endpoint="/readyz"} 1.7970037458167946e+09
+pairsense_request_duration_seconds_created{endpoint="/admin/model"} 1.7970042319345396e+09
+pairsense_request_duration_seconds_created{endpoint="/metrics"} 1.7970043023851998e+09
+# HELP pairsense_inference_duration_seconds Model inference latency per batch.
+# TYPE pairsense_inference_duration_seconds histogram
+pairsense_inference_duration_seconds_bucket{le="0.001",tier="tfidf"} 0.0
+pairsense_inference_duration_seconds_bucket{le="0.002",tier="tfidf"} 0.0
+pairsense_inference_duration_seconds_bucket{le="0.005",tier="tfidf"} 1380.0
+pairsense_inference_duration_seconds_bucket{le="0.01",tier="tfidf"} 4841.0
+pairsense_inference_duration_seconds_bucket{le="0.02",tier="tfidf"} 6480.0
+pairsense_inference_duration_seconds_bucket{le="0.035",tier="tfidf"} 6768.0
+pairsense_inference_duration_seconds_bucket{le="0.05",tier="tfidf"} 6807.0
+pairsense_inference_duration_seconds_bucket{le="0.075",tier="tfidf"} 6821.0
+pairsense_inference_duration_seconds_bucket{le="0.1",tier="tfidf"} 6823.0
+pairsense_inference_duration_seconds_bucket{le="0.2",tier="tfidf"} 6829.0
+pairsense_inference_duration_seconds_bucket{le="0.5",tier="tfidf"} 6833.0
+pairsense_inference_duration_seconds_bucket{le="1.0",tier="tfidf"} 6833.0
+pairsense_inference_duration_seconds_bucket{le="2.0",tier="tfidf"} 6833.0
+pairsense_inference_duration_seconds_bucket{le="+Inf",tier="tfidf"} 6833.0
+pairsense_inference_duration_seconds_count{tier="tfidf"} 6833.0
+pairsense_inference_duration_seconds_sum{tier="tfidf"} 64.05107330116152
+pairsense_inference_duration_seconds_bucket{le="0.001",tier="heuristic"} 5344.0
+pairsense_inference_duration_seconds_bucket{le="0.002",tier="heuristic"} 5373.0
+pairsense_inference_duration_seconds_bucket{le="0.005",tier="heuristic"} 5382.0
+pairsense_inference_duration_seconds_bucket{le="0.01",tier="heuristic"} 5383.0
+pairsense_inference_duration_seconds_bucket{le="0.02",tier="heuristic"} 5383.0
+pairsense_inference_duration_seconds_bucket{le="0.035",tier="heuristic"} 5383.0
+pairsense_inference_duration_seconds_bucket{le="0.05",tier="heuristic"} 5383.0
+pairsense_inference_duration_seconds_bucket{le="0.075",tier="heuristic"} 5383.0
+pairsense_inference_duration_seconds_bucket{le="0.1",tier="heuristic"} 5383.0
+pairsense_inference_duration_seconds_bucket{le="0.2",tier="heuristic"} 5383.0
+pairsense_inference_duration_seconds_bucket{le="0.5",tier="heuristic"} 5383.0
+pairsense_inference_duration_seconds_bucket{le="1.0",tier="heuristic"} 5383.0
+pairsense_inference_duration_seconds_bucket{le="2.0",tier="heuristic"} 5383.0
+pairsense_inference_duration_seconds_bucket{le="+Inf",tier="heuristic"} 5383.0
+pairsense_inference_duration_seconds_count{tier="heuristic"} 5383.0
+pairsense_inference_duration_seconds_sum{tier="heuristic"} 1.1749695998150855
+# HELP pairsense_inference_duration_seconds_created Model inference latency per batch.
+# TYPE pairsense_inference_duration_seconds_created gauge
+pairsense_inference_duration_seconds_created{tier="tfidf"} 1.7970036495941677e+09
+pairsense_inference_duration_seconds_created{tier="heuristic"} 1.797004231965434e+09
+# HELP pairsense_batch_size Number of pairs coalesced into one inference call.
+# TYPE pairsense_batch_size histogram
+pairsense_batch_size_bucket{le="1.0"} 3666.0
+pairsense_batch_size_bucket{le="2.0"} 5923.0
+pairsense_batch_size_bucket{le="4.0"} 7199.0
+pairsense_batch_size_bucket{le="8.0"} 8682.0
+pairsense_batch_size_bucket{le="16.0"} 10232.0
+pairsense_batch_size_bucket{le="24.0"} 10662.0
+pairsense_batch_size_bucket{le="32.0"} 12216.0
+pairsense_batch_size_bucket{le="48.0"} 12216.0
+pairsense_batch_size_bucket{le="64.0"} 12216.0
+pairsense_batch_size_bucket{le="+Inf"} 12216.0
+pairsense_batch_size_count 12216.0
+pairsense_batch_size_sum 97894.0
+# HELP pairsense_batch_size_created Number of pairs coalesced into one inference call.
+# TYPE pairsense_batch_size_created gauge
+pairsense_batch_size_created 1.7970035902613537e+09
+# HELP pairsense_cache_events_total Cache hits, misses and errors.
+# TYPE pairsense_cache_events_total counter
+pairsense_cache_events_total{event="miss"} 102675.0
+# HELP pairsense_cache_events_created Cache hits, misses and errors.
+# TYPE pairsense_cache_events_created gauge
+pairsense_cache_events_created{event="miss"} 1.797003649430773e+09
+# HELP pairsense_model_tier_total Predictions served by each tier.
+# TYPE pairsense_model_tier_total counter
+pairsense_model_tier_total{tier="tfidf"} 76720.0
+pairsense_model_tier_total{tier="heuristic"} 21174.0
+# HELP pairsense_model_tier_created Predictions served by each tier.
+# TYPE pairsense_model_tier_created gauge
+pairsense_model_tier_created{tier="tfidf"} 1.7970036495941677e+09
+pairsense_model_tier_created{tier="heuristic"} 1.797004231965434e+09
+# HELP pairsense_fallback_total Fallback transitions, by failing tier.
+# TYPE pairsense_fallback_total counter
+pairsense_fallback_total{from_tier="tfidf",to_tier="heuristic"} 21174.0
+# HELP pairsense_fallback_created Fallback transitions, by failing tier.
+# TYPE pairsense_fallback_created gauge
+pairsense_fallback_created{from_tier="tfidf",to_tier="heuristic"} 1.797004231965434e+09
+# HELP pairsense_model_errors_total Model inference failures.
+# TYPE pairsense_model_errors_total counter
+# HELP pairsense_rejected_total Rejected requests, by reason.
+# TYPE pairsense_rejected_total counter
+# HELP pairsense_pairs_total Paired requests, by consistency outcome.
+# TYPE pairsense_pairs_total counter
+pairsense_pairs_total{consistent="true"} 6823.0
+pairsense_pairs_total{consistent="false"} 2126.0
+# HELP pairsense_pairs_created Paired requests, by consistency outcome.
+# TYPE pairsense_pairs_created gauge
+pairsense_pairs_created{consistent="true"} 1.7970037447389412e+09
+pairsense_pairs_created{consistent="false"} 1.7970037473987002e+09
+# HELP pairsense_queue_depth Pairs waiting for an inference batch.
+# TYPE pairsense_queue_depth gauge
+pairsense_queue_depth 0.0
+# HELP pairsense_inflight Pairs currently in the batching pipeline.
+# TYPE pairsense_inflight gauge
+pairsense_inflight 0.0
+# HELP pairsense_circuit_open 1 when a model tier circuit breaker is open.
+# TYPE pairsense_circuit_open gauge
+pairsense_circuit_open{tier="tfidf"} 0.0
+pairsense_circuit_open{tier="heuristic"} 0.0
+pairsense_circuit_open{tier="primary"} 0.0
+# HELP pairsense_primary_enabled 1 when the primary model is enabled.
+# TYPE pairsense_primary_enabled gauge
+pairsense_primary_enabled 1.0
+# HELP pairsense_cache_items In-process cache entries (Redis-backed caches report locally).
+# TYPE pairsense_cache_items gauge
+pairsense_cache_items 0.0
+# HELP pairsense_model_info Static model metadata (value is always 1).
+# TYPE pairsense_model_info gauge
+pairsense_model_info{fallback_model="lexical-containment-rules@1",primary_model="tfidf-directional@tfidf_directional",version="track1-cons-l1.0-2026-12"} 1.0
+

@@ -1,0 +1,63 @@
+{
+  "prefix": "failure",
+  "thresholds": {
+    "p95_ms": 500.0,
+    "max_error_rate": 0.01
+  },
+  "max_sustained_users": 100,
+  "at_stage": {
+    "users": 100,
+    "requests": 5258,
+    "failures": 0,
+    "error_rate": 0.0,
+    "rps": 181.9964771479269,
+    "p50_ms": 22.0,
+    "p95_ms": 210.0,
+    "p99_ms": 720.0,
+    "avg_ms": 56.69528489925101,
+    "max_ms": 983.6353999999119,
+    "raw": "failure_u100_stats.csv",
+    "usd_per_1k_requests": null
+  },
+  "stages": [
+    {
+      "users": 25,
+      "requests": 1451,
+      "failures": 0,
+      "error_rate": 0.0,
+      "rps": 50.410471216365956,
+      "p50_ms": 18.0,
+      "p95_ms": 36.0,
+      "p99_ms": 51.0,
+      "avg_ms": 19.546278152819582,
+      "max_ms": 250.14880001253914,
+      "raw": "failure_u25_stats.csv"
+    },
+    {
+      "users": 50,
+      "requests": 2857,
+      "failures": 0,
+      "error_rate": 0.0,
+      "rps": 99.37576892879011,
+      "p50_ms": 18.0,
+      "p95_ms": 36.0,
+      "p99_ms": 53.0,
+      "avg_ms": 18.505407560338305,
+      "max_ms": 233.3753999992041,
+      "raw": "failure_u50_stats.csv"
+    },
+    {
+      "users": 100,
+      "requests": 5258,
+      "failures": 0,
+      "error_rate": 0.0,
+      "rps": 181.9964771479269,
+      "p50_ms": 22.0,
+      "p95_ms": 210.0,
+      "p99_ms": 720.0,
+      "avg_ms": 56.69528489925101,
+      "max_ms": 983.6353999999119,
+      "raw": "failure_u100_stats.csv"
+    }
+  ]
+}

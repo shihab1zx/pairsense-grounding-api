@@ -1,0 +1,66 @@
+# Production-ish single-VM overlay. Two API replicas behind Caddy TLS.
+#   docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d --build
+services:
+  api:
+    image: ${IMAGE:-pairsense/api:1.0.0}
+    ports: []
+    expose:
+      - "8000"
+    deploy:
+      replicas: 2
+      resources:
+        limits:
+          cpus: "2.0"
+          memory: 3g
+    environment:
+      API_KEYS: ${API_KEYS:?set API_KEYS in .env}
+      ADMIN_TOKEN: ${ADMIN_TOKEN:?set ADMIN_TOKEN in .env}
+      ENABLE_DOCS: "false"
+      REDIS_URL: redis://:${REDIS_PASSWORD:?set REDIS_PASSWORD}@redis:6379/0
+      ACCESS_LOG: "false"
+    restart: always
+
+  redis:
+    command:
+      - redis-server
+      - --appendonly
+      - "yes"
+      - --maxmemory
+      - 512mb
+      - --maxmemory-policy
+      - allkeys-lru
+      - --requirepass
+      - ${REDIS_PASSWORD}
+    # The base healthcheck is `redis-cli ping`; this lets it authenticate.
+    environment:
+      REDISCLI_AUTH: ${REDIS_PASSWORD}
+    ports: []
+
+  caddy:
+    image: caddy:2.8-alpine
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      DOMAIN: ${DOMAIN:-localhost}
+    volumes:
+      - ./deploy/vm/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    depends_on:
+      - api
+    restart: unless-stopped
+
+  grafana:
+    ports: []
+    environment:
+      GF_SERVER_ROOT_URL: https://${DOMAIN:-localhost}/grafana
+      GF_SERVER_SERVE_FROM_SUB_PATH: "true"
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_PASSWORD:?set GRAFANA_PASSWORD}
+
+  prometheus:
+    ports: []
+
+volumes:
+  caddy-data:
+  caddy-config:

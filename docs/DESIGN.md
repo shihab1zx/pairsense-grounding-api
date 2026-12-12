@@ -1,0 +1,525 @@
+# PairSense Grounding API — System Design
+
+**SemEval-2027 Task 2 (DiCo-NLI) · Track 1 · Bonus deployment package**
+
+| | |
+|---|---|
+| **Service** | `pairsense-api` 1.0.0 |
+| **Model (research)** | SemEval-2027 Track 1 `cons_l1.0` + `reversible_only` reversal decoding |
+| **Artifact (default)** | TF-IDF primary, heuristic fallback |
+| **Artifact (GPU)** | DeBERTa-v3-base primary, TF-IDF fallback, lexical last resort |
+| **Deployment** | AWS single-VM demo (Docker Compose) or multi-AZ Kubernetes |
+| **SLO** | p95 ≤ 500 ms, error rate < 1 %, 99.9 % monthly availability target |
+| **Evidence** | Raw Locust CSVs, dashboards, failure drill, cost model (this repository) |
+
+---
+
+## 1. Executive summary
+
+PairSense is a directional claim-verification API for RAG and AI-observability
+pipelines. A caller sends two short phrases and receives one of four labels —
+`EQUIVALENCE`, `FORWARD_ENTAILMENT`, `BACKWARD_ENTAILMENT`, `NEGATIVE_OTHER` —
+with calibrated probabilities. The `/v1/pairs` endpoint additionally enforces
+the reversal algebra (swapping the phrases must swap forward/backward), which
+generic LLM judges do not guarantee.
+
+The system is designed as a stateless FastAPI service with micro-batching, a
+two-level cache, and per-tier circuit breakers. The **default configuration**
+runs a two-tier ladder, **TF-IDF -> heuristic**; the optional **GPU
+configuration** runs **DeBERTa -> TF-IDF -> heuristic**. If the GPU model is
+unavailable, the service degrades to TF-IDF and then to the lexical heuristic;
+**every request still receives a label**. The
+failure drill in §9 proves this with the primary model switched off: 21,173
+pairs served, 0 errors, 0 primary-tier predictions.
+
+On a 4-core laptop (the only hardware available for this submission) the
+no-cache service sustained **200 concurrent Locust users at 298 req/s, p95
+420 ms, 0.00 % errors**. A hot cache raises the sustained load to **331 req/s at
+200 users, p95 310 ms**. Cloud GPU throughput and cost are clearly labelled as
+*modelled* numbers, not measured ones.
+
+---
+
+## 2. Product and task
+
+### 2.1 The modelling problem
+
+Track 1 of DiCo-NLI is a four-way, **ordered** phrase-pair classification task.
+The order carries meaning: "a man is playing a guitar" → "a man is playing an
+instrument" is a forward entailment, while the reverse pair is a backward
+entailment. `NEGATIVE_OTHER` has no official reverse.
+
+The team's best system is a DeBERTa-v3-base classifier trained with a
+consistency loss (`cons_l1.0`) and decoded with `reversible_only` test-time
+augmentation: probabilities for the three reversible labels are averaged with
+the swapped input, `NEGATIVE_OTHER` is left untouched. On the official dev split
+(660 instances, 277 reversible pairs, 5 seeds) the **research checkpoint**
+scores the following. The checkpoint is not distributed with this package; the
+TF-IDF and heuristic rows are reproduced here and are what the default
+configuration actually serves.
+
+| System | Weighted F1 | SoftCons | HardCons |
+|---|---:|---:|---:|
+| DeBERTa-v3 `cons_l1.0`, none | 0.8212 | 0.8838 | 0.8339 |
+| **DeBERTa-v3 `cons_l1.0`, reversible_only** | **0.8219** | **0.9191** | **0.8534** |
+| DeBERTa-v3 `cons_l1.0` ensemble, reversible_only | 0.8262 | 0.9170 | 0.8556 |
+| TF-IDF directional, raw `/v1/nli` (reproduced) | 0.6253 | 0.8809 | 0.6715 |
+| **TF-IDF directional, `/v1/pairs` `reversible_only` (reproduced)** | **0.6294** | **0.9097** | **0.6859** |
+| TF-IDF directional, `symmetric_neg` (reproduced) | 0.6427 | 0.9350 | 0.7004 |
+| Lexical heuristic, any decoding (reproduced) | 0.3901 | 0.3249 | 0.2924 |
+
+The TF-IDF reproduction is byte-identical to the team's saved `none` and
+`symmetric_neg` prediction files (660/660 rows). `reversible_only` is the
+production decoding used by `/v1/pairs`; on this artifact it improves the raw
+`/v1/nli` weighted F1 from 0.6253 to 0.6294 and SoftCons from 0.8809 to 0.9097.
+All three modes are reported in `evidence/fallback_report.json`.
+
+### 2.2 Why an API, not a notebook
+
+Three product needs follow directly from the task:
+
+1. **Directional answers.** Most NLI services collapse direction; PairSense
+   returns it explicitly and can enforce consistency across the two orders.
+2. **Calibrated uncertainty.** A RAG guardrail needs probabilities, not just a
+   label, so it can abstain or escalate.
+3. **Cheap, predictable serving.** Claim verification runs on every generated
+   sentence; token-based LLM judging is 100–1000× more expensive per check.
+
+---
+
+## 3. Requirements and SLOs
+
+| Requirement | Target | How it is met |
+|---|---|---|
+| Latency | p95 ≤ 500 ms per request | micro-batching, warm models, cache, CPU tiers |
+| Errors | < 1 % of requests | bounded queue → fast 503, circuit breakers, fallback ladder |
+| Availability | 99.9 % monthly (design target) | stateless pods, multi-AZ, health probes, HPA |
+| Correctness | official Track 1 metrics | exact feature pipeline + `reversible_only` decoding |
+| Resilience | survive primary-model loss | configured fallback ladder, admin kill switch |
+| Observability | latency, errors, tier mix, breaker state | Prometheus + Grafana + alert rules |
+| Cost | < $0.02 per 1k requests at launch | $619/month at 20 req/s planning load (§10) |
+
+The SLO is deliberately defined on the **service**, not on a single replica:
+the Kubernetes deployment runs at least two pods across zones and a
+PodDisruptionBudget of two.
+
+### 3.1 Assignment design-requirement map
+
+| Assignment requirement | Where it is handled |
+|---|---|
+| Load balancing and autoscaling | Caddy/ALB + ingress-nginx in §4/§6; HPA at 60 % CPU, 2–8 replicas, and zone/hostname spread in §6.2 |
+| Model serving suited to model size and latency | FastAPI + uvicorn, warm tiers, 8 ms micro-batching and 1.5 s primary timeout in §4.1–§4.2 |
+| Queue for slow requests, and caching | Bounded admission queue with fast `503` + `Retry-After` (§4.2), Redis with in-process LRU fallback (§4.1) |
+| Database or storage | S3 for versioned artifacts/eval snapshots, ECR for images, Redis for cache; customer text is not stored by default (§4.1) |
+| Multi-zone fault tolerance, health checks and retries | Zone/hostname topology spread, liveness/readiness probes, PDB, multi-AZ data services, retry guidance and `Retry-After` (§5–§6) |
+| Fallback when the model is down or slow | Two-tier CPU / three-tier GPU ladder, per-tier circuit breakers, kill switch (§5) |
+| Monitoring, alerts and security | Prometheus/Grafana, SLO alerts, API keys, admin/metrics protection, ingress and NetworkPolicy limits (§7, §11) |
+| Cost estimate at low and peak traffic | Three-stage model: demo, launch and growth, with measured-throughput unit economics (§10, `COSTS.md`) |
+
+---
+
+## 4. Architecture
+
+![PairSense deployment architecture](architecture.png)
+
+### 4.1 Components
+
+| Layer | Component | Responsibility |
+|---|---|---|
+| Edge | Caddy (VM) / AWS ALB + ingress-nginx (K8s) | TLS, HTTP/2, request limits, health routing |
+| API | `pairsense-api` (FastAPI + uvicorn) | auth, rate limit, validation, decoding, metrics |
+| Batching | in-process ASGI micro-batcher | coalesce ≤ 32 pairs within an 8 ms window |
+| Cache | Redis 7 + in-process LRU | key = `sha256(model_version / model_identity / text1 / text2)`, TTL 1 h |
+| Storage | S3 (model artifacts, eval snapshots) + ECR | versioned, immutable inputs; no customer text stored by default |
+| Primary | configured primary tier | TF-IDF (default) or DeBERTa-v3-base `cons_l1.0` (GPU), warm, 1.5 s timeout |
+| Fallback | configured fallback tier | heuristic (default) or TF-IDF (GPU), CPU, no GPU dependency |
+| Last resort | lexical containment rules | appended when not already the fallback; cannot fail |
+| Observability | Prometheus, Grafana, Alertmanager | SLO dashboards, pager alerts, tier attribution |
+| Control | `/admin/model`, `/admin/cache/clear` | kill switch, cache purge, failure drills |
+
+`model_identity` combines `PRIMARY_KIND`, the artifact that actually loaded,
+whether the primary loaded successfully, and the kill-switch state. A config
+change, model swap or kill-switch toggle therefore cannot reuse probabilities
+generated by a different artifact or tier.
+
+### 4.2 Request lifecycle
+
+1. **Edge** terminates TLS and forwards to a healthy pod.
+2. **Middleware** assigns `X-Request-ID`, enforces a 2 MB body cap, and records
+   the request in Prometheus.
+3. **Auth / rate limit** compares API keys in constant time and applies a
+   per-key sliding-window limit (default 12,000 req/min; `0` disables it).
+4. **Validation** enforces 1–512 characters per phrase and ≤ 64 pairs per batch.
+5. **Cache lookup** returns raw directional probabilities. Pair-level decoding
+   is applied *after* the cache, so cached and fresh responses are identical.
+6. **Micro-batcher** queues the pair, waits at most 8 ms for neighbours, and runs
+   one model call for the whole batch. The queue is bounded at 256; overflow
+   returns `503` with `Retry-After` instead of growing latency without limit.
+7. **Model ladder** attempts the primary, then the fallback, then the heuristic.
+   Each tier has its own circuit breaker.
+8. **Response** includes label, confidence, full probability vector, model and
+   tier identifiers, `degraded`, `cached`, `latency_ms`, and `request_id`.
+
+### 4.3 Reversal-aware decoding
+
+For `/v1/pairs` the service scores both orders and applies the team's
+`reversible_only` rule:
+
+```
+p_rev = p[q_rev]                       # swap FORWARD <-> BACKWARD
+out[EQ, FWD, BWD] = ½ (p + p_rev)      # only the reversible labels
+out[NEG]          = p[NEG]             # NEGATIVE_OTHER has no official reverse
+out              /= out.sum()
+```
+
+The reverse response is the permutation of the forward distribution, so the
+pair is guaranteed to be consistent unless the forward label is
+`NEGATIVE_OTHER`. The API reports `consistent` explicitly.
+
+---
+
+## 5. Resilience model
+
+### 5.1 Failure modes and responses
+
+| Failure | Detection | Response | User impact |
+|---|---|---|---|
+| GPU OOM / bad weights | exception in tier call | breaker opens, TF-IDF serves | quality drop only |
+| GPU hang | 1.5 s future timeout | breaker opens, TF-IDF serves | +latency once |
+| TF-IDF artifact missing | load error at boot | heuristic serves | quality drop only |
+| Redis down | get/set exception | in-process LRU takes over | none |
+| Queue saturation | `QueueFull` | `503` + `Retry-After` | fast rejection |
+| Pod crash | readiness probe | K8s reschedules / HPA replaces | brief, other pods serve |
+| AZ loss | zone-scoped traffic | remaining zones absorb load | none if capacity allows |
+
+### 5.2 Circuit breaker
+
+Each tier has an independent breaker: **3 consecutive failures open the circuit
+for 30 s**, after which one half-open probe is allowed. A success closes the
+breaker and resets the counter. Breaker state is exported as
+`pairsense_circuit_open{tier=...}` and alerted on. The primary call runs in a
+single-thread executor so a hung GPU call cannot block the event loop; the
+timeout is enforced by the ladder, not by the model.
+
+Inference is a pure function of the pair, so the edge, SDK and internal callers
+can safely retry: retries use bounded exponential backoff with jitter, and a
+`503` carries `Retry-After` so clients back off instead of adding load. Health
+checks remove a bad pod from the load-balancer pool before retries reach it.
+
+### 5.3 Kill switch
+
+`POST /admin/model {"primary_enabled": false}` is protected by
+`X-Admin-Token`. It flips the ladder *and flushes the cache*, because cached
+probabilities carry the tier that produced them; without the flush a disabled
+model could still be served from a stale hit. `POST /admin/cache/clear` is
+available separately for cache drills.
+
+The toggle is process-local. The two-replica Compose demo therefore needs the
+toggle sent to each container (or the drill run with one replica); the measured
+drill in §9 uses a single process. A production deployment should back the
+switch with a shared feature flag so every replica observes it.
+
+### 5.4 Degradation quality (measured)
+
+| Tier | Weighted F1 | SoftCons | HardCons | Relative cost |
+|---|---:|---:|---:|---|
+| DeBERTa `cons_l1.0` (research checkpoint) | 0.8219 | 0.9191 | 0.8534 | GPU |
+| TF-IDF, `/v1/pairs` (reproduced) | 0.6294 | 0.9097 | 0.6859 | CPU |
+| Lexical heuristic (reproduced) | 0.3901 | 0.3249 | 0.2924 | free |
+
+The **default configuration** starts at the TF-IDF row and falls back to the
+heuristic row; the **GPU configuration** starts at DeBERTa and uses all three
+rows. The TF-IDF row is the default configuration's `/v1/pairs` score; raw `/v1/nli` is
+0.6253 / 0.8809 / 0.6715. The ladder is intentionally graceful: availability is preserved at every rung,
+and the loss is a quality degradation the caller can see via `degraded` and
+`model_tier`. The `/readyz` endpoint returns `200` with `X-Model-Degraded: 1`
+rather than failing, so a load balancer keeps the pod in service.
+
+---
+
+## 6. Deployment topology
+
+### 6.1 Single VM (demo path)
+
+`deploy/vm/cloud-init.yaml` provisions Ubuntu 24.04, installs Docker, configures
+the firewall, and creates `/opt/pairsense`. After the repository is copied
+there, `deploy/vm/bootstrap.sh` copies `.env.prod` to `.env`, builds the CPU
+image by default (or `Dockerfile.gpu` when `PRIMARY_KIND=deberta`), starts
+Caddy, Prometheus and Grafana, and exits non-zero with container logs if
+readiness is not reached within 60 s. Recommended sizes:
+
+- **GPU demo:** `g5.xlarge` (1× A10G, 4 vCPU, 16 GiB), spot.
+- **CPU-only demo:** `c7g.xlarge` (4 vCPU, 8 GiB), on-demand.
+
+Only 22/80/443 are opened. TLS certificates come from Let's Encrypt through
+Caddy; a `sslip.io` hostname works when no domain is available.
+
+### 6.2 Kubernetes (production path)
+
+`deploy/k8s/` contains namespace/config, deployment, HPA, ingress,
+NetworkPolicy and ServiceMonitor manifests. The deployment:
+
+- runs 2–8 replicas with `topologySpreadConstraints` on zone and hostname;
+- sets a PodDisruptionBudget of 2;
+- runs the CPU default (TF-IDF -> heuristic); applying `gpu-patch.yaml` moves it
+  to a GPU node pool and switches to DeBERTa -> TF-IDF;
+- exposes `/metrics` only to the monitoring namespace via NetworkPolicy and
+  blocks it at the ingress;
+- mounts the TF-IDF artifact as an image layer, so a missing GPU never blocks
+  startup.
+
+### 6.3 Release and rollback
+
+Artifacts are stored in S3 with a SHA-256 manifest; the image tag embeds the git
+SHA. CI runs `pytest`, builds the image, pushes to ECR, and applies a canary
+(10 % of traffic) before a rolling update. Rollback is one `kubectl rollout undo`
+or a re-point of the Compose image tag. Model version and model identity are
+part of the cache key, so a rollback cannot serve probabilities from the wrong
+model.
+
+---
+
+## 7. Observability
+
+The service exports:
+
+| Metric | Type | Why |
+|---|---|---|
+| `pairsense_requests_total{endpoint,method,status}` | counter | traffic and error budget |
+| `pairsense_request_duration_seconds{endpoint}` | histogram | p50/p95/p99 SLO |
+| `pairsense_inference_duration_seconds{tier}` | histogram | model latency vs HTTP latency |
+| `pairsense_batch_size` | histogram | batching efficiency |
+| `pairsense_cache_events_total{event}` | counter | hit rate and Redis health |
+| `pairsense_model_tier_total{tier}` | counter | primary/fallback/heuristic mix |
+| `pairsense_fallback_total{from_tier,to_tier}` | counter | degradation events |
+| `pairsense_model_errors_total{tier}` | counter | model health |
+| `pairsense_circuit_open{tier}` | gauge | breaker state |
+| `pairsense_queue_depth`, `pairsense_inflight` | gauge | saturation |
+| `pairsense_primary_enabled` | gauge | kill-switch state |
+| `pairsense_primary_loaded` | gauge | primary artifact loaded (0 = degraded) |
+
+Grafana ships with a provisioned dashboard (`monitoring/grafana/dashboards/
+pairsense.json`). Alert rules cover: p95 > 500 ms for 5 min, error rate > 1 %
+for 5 min, any breaker open for 2 min, queue depth > 128 for 2 min, and
+fallback ratio > 10 % for 10 min. A separate page alert fires when the
+configured primary artifact did not load (`pairsense_primary_loaded == 0`).
+
+---
+
+## 8. Load test — method and results
+
+### 8.1 Method
+
+- **Tool:** Locust 2.48.0, headless, one process per stage.
+- **Traffic mix:** 60 % `/v1/nli`, 20 % `/v1/pairs`, 15 % `/v1/nli:batch` (8
+  pairs), 5 % `/readyz` — an observability customer's realistic mix.
+- **Data:** the official 660-row dev split, sampled uniformly.
+- **Configuration:** cache **off** (`NullCache`), rate limit effectively off,
+  access log off, single uvicorn worker, default configuration (TF-IDF primary
++ heuristic fallback).
+- **Stages:** 25, 50, 100, 150, 200, 250, 300 users; 60 s each; spawn rate
+  `users/10` per second.
+- **Harness:** i7-6700HQ (4 cores / 8 threads), 16 GB, no CUDA; **the load
+  generator shares the same 4 cores as the service**, so results are a
+  conservative lower bound for a dedicated cloud VM.
+
+Raw Locust CSVs, `capacity_nocache_summary.csv/json` and the dashboard are in
+`evidence/loadtest/`.
+
+### 8.2 Results
+
+| Concurrent users | Throughput (req/s) | p50 (ms) | p95 (ms) | p99 (ms) | Errors |
+|---:|---:|---:|---:|---:|---:|
+| 25 | 54.8 | 23 | 43 | 57 | 0.00 % |
+| 50 | 106.4 | 26 | 56 | 85 | 0.00 % |
+| 100 | 198.1 | 53 | 140 | 240 | 0.00 % |
+| 150 | 261.8 | 110 | 280 | 460 | 0.00 % |
+| **200** | **298.3** | **200** | **420** | **540** | **0.00 %** |
+| 250 | 320.0 | 320 | 560 | 650 | 0.00 % |
+| 300 | 325.2 | 460 | 690 | 860 | 0.62 % |
+
+![Load test dashboard](../evidence/loadtest/capacity_nocache_dashboard.png)
+
+**Maximum sustained load at the stated SLO: 200 concurrent users, 298 req/s,
+p95 420 ms, 0.00 % errors.** The bottleneck is CPU: throughput plateaus at
+~325 req/s and p95 crosses 500 ms between 200 and 250 users. At 300 users the
+error budget is technically still met (0.62 %) but the latency SLO is not, so
+300 is not a valid operating point.
+
+A separate 90 s run at 100 users confirmed stability: **207 req/s, p95 110 ms,
+p99 170 ms, 0 failures over 18,385 requests**, with 40,185 model pairs served
+(446 pairs/s). The longer run shows that the 60 s staircase is slightly
+pessimistic because it includes ramp-up and JIT/cache warm-up.
+
+### 8.3 Cache benefit
+
+With the same traffic mix and a **hot working set** (the same claims recur, as
+they do in an observability pipeline), the service sustained **331 req/s at 200
+users, p95 310 ms, 0.00 % errors** - about **+11 % throughput** over the
+no-cache run, and p95 falls from 420 ms to 310 ms (-26 %). Raw data is in
+`evidence/loadtest/hotcache/`.
+
+### 8.4 Reading the curve honestly
+
+- The SLO is **latency-bound**, not error-bound. The service does not return
+  errors until the queue saturates; it slows down first. That is the intended
+  behaviour for a verification API: a slow answer is more useful than a wrong
+  one, and the bounded queue protects the process.
+- Co-locating Locust with the service inflates tail latency. A dedicated 4-vCPU
+  VM should meet 200 users with more headroom; this is stated as an expectation,
+  not a measurement.
+- The 30 s pilot staircase (`evidence/loadtest/short30s/`) gave noisier,
+  non-monotonic tails. Only the 60 s data is used for the capacity claim.
+
+---
+
+## 9. Failure drill — primary model switched off
+
+### 9.1 Procedure
+
+1. Start the service with cache disabled and the default configuration
+   (TF-IDF primary, heuristic fallback) loaded.
+2. `POST /admin/model {"primary_enabled": false}` with `X-Admin-Token`.
+3. Verify `/v1/nli` returns `model_tier="heuristic"`, `degraded=true`.
+4. Run Locust at 25/50/100 users for 30 s each with `EXPECT_FALLBACK=1`; the
+   Locust check fails any response served by the primary tier.
+5. Re-enable the primary and confirm recovery.
+
+### 9.2 Results
+
+| Users | Throughput | p95 | Errors | Tier served |
+|---:|---:|---:|---:|---|
+| 25 | 50.4 req/s | 36 ms | 0.00 % | heuristic |
+| 50 | 99.4 req/s | 36 ms | 0.00 % | heuristic |
+| 100 | 182.0 req/s | 210 ms | 0.00 % | heuristic |
+
+Server-side Prometheus deltas over the drill:
+
+```
+pairsense_model_tier_total{tier="tfidf"}      0
+pairsense_model_tier_total{tier="heuristic"}  21173
+pairsense_fallback_total{from="tfidf",to="heuristic"} 21173
+pairsense_circuit_open{tier="tfidf"}          0
+```
+
+**21,173 pairs served, 0 by the primary, 0 errors, 0 failed requests.** The
+service stayed inside the 500 ms p95 SLO at 100 users while running on the
+weakest tier. Recovery after `primary_enabled=true` was immediate and the cache
+was flushed as part of the toggle.
+
+![Failure drill dashboard](../evidence/loadtest/failure_dashboard.png)
+
+---
+
+## 10. Cost model
+
+A reproducible model lives in `scripts/cost_model.py`; the generated table is
+`docs/COSTS.md` and the machine-readable version is `docs/cost_model.json`.
+Prices are AWS `us-east-1` on-demand list prices (December 2026) and are
+estimates, not a bill.
+
+| Stage | What it is | Monthly | Unit cost (planning load) |
+|---|---|---:|---:|
+| A. Demo day | one `g5.xlarge` spot VM for 4 h | **$2.09** | n/a |
+| B. Launch | 1 GPU spot + 2 CPU pods + ALB + Redis + NAT | **$619** | $0.0118 / 1k @ 20 req/s |
+| C. Growth | 2 GPU + 3 CPU pods, 3 AZ, HA Redis | **$1,228** | $0.0078 / 1k @ 60 req/s |
+
+The demo is cheap enough to run on free credits. The launch stage breaks even
+at roughly 13 customers on the $49 Starter plan; the growth stage at roughly 4
+customers on the $299 Growth plan (or ~9 at a $150 blended ARPU; see the
+business plan). Guardrails: AWS Budgets at $20 actual / $10 forecast, a hard
+$50 cap, spot for GPUs, 15-day Prometheus retention, and a teardown checklist.
+
+---
+
+## 11. Security and operations
+
+- **Secrets:** `.env.prod` only (never committed); `openssl rand -hex 32` for
+  admin, metrics, Redis and Grafana secrets; Docker secrets or SSM in K8s.
+- **Auth:** constant-time API-key comparison; per-key rate limiting; the admin
+  endpoint has a separate token. `/metrics` is not exposed by Caddy or the
+  ingress; Prometheus scrapes it over the private network. If `METRICS_TOKEN`
+  is set, add the matching `X-Metrics-Token` header to the scraper.
+- **Input limits:** 512 characters per phrase, 64 pairs per batch, 2 MB body.
+- **Network:** only 80/443 public; Prometheus and Redis on private networks;
+  NetworkPolicy restricts `/metrics` to the monitoring namespace in Kubernetes.
+- **Containers:** non-root user, read-only model layer, no shell in the runtime
+  image, pinned base images.
+- **Data:** requests are not logged by default (`ACCESS_LOG=false`); only
+  metadata and metrics are retained.
+
+The full operator procedure is in `docs/RUNBOOK.md`: deploy, verify, rollback,
+failure drill, scale, incident checklist, teardown.
+
+---
+
+## 12. What was actually exercised vs modelled
+
+| Claim | Status |
+|---|---|
+| API endpoints, batching, cache, ladder, kill switch | **measured** locally (pytest + curl) |
+| TF-IDF / heuristic dev quality | **measured** on the official split |
+| 200 users, 298 req/s, p95 420 ms, 0 % errors | **measured** on a 4-core laptop shared with Locust |
+| 331 req/s with a hot cache | **measured**, same caveat |
+| 21,173 fallback pairs, 0 primary | **measured** during the failure drill |
+| DeBERTa GPU latency/throughput | **modelled** - the checkpoint is not in this package and no GPU is available here |
+| Cloud bill | **modelled** from list prices |
+| 99.9 % availability | **design target**, not measured |
+
+The repository ships a TF-IDF primary so the default configuration runs without
+the missing checkpoint. Setting `PRIMARY_KIND=deberta` and placing the Colab
+checkpoint in `models/deberta_cons_l1.0/` switches to the GPU configuration
+without code changes.
+`scripts/export_deberta.py` documents the export layout.
+
+---
+
+## 13. Reproduction
+
+```bash
+# install and test
+pip install -e ".[dev]"
+pytest -q
+
+# run the service (default configuration)
+PRIMARY_KIND=tfidf \
+PRIMARY_PATH=models/tfidf_directional.joblib \
+FALLBACK_KIND=heuristic \
+CACHE_ENABLED=false \
+ADMIN_TOKEN=demo-admin \
+uvicorn pairsense.app:app --host 0.0.0.0 --port 8000
+
+# capacity staircase
+powershell -ExecutionPolicy Bypass -File loadtest/run_stages.ps1 \
+  -Tag capacity_nocache -Users "25,50,100,150,200,250,300" -Duration 60
+python loadtest/analyze_results.py --prefix capacity_nocache --p95-ms 500
+
+# failure drill
+curl -X POST localhost:8000/admin/model -H 'X-Admin-Token: demo-admin' \
+  -H 'content-type: application/json' -d '{"primary_enabled": false}'
+powershell -ExecutionPolicy Bypass -File loadtest/run_stages.ps1 \
+  -Tag failure -Users "25,50,100" -Duration 30 -ExpectFallback
+
+# documents
+python scripts/make_architecture.py
+python scripts/build_docs.py
+```
+
+---
+
+## 14. Limitations and next steps
+
+1. **No cloud deployment was executed in this environment** (no Docker, no cloud
+   credentials). The manifests and cloud-init are complete and tested by
+   review; the user must run the 10-minute VM path to obtain a public URL.
+2. **No DeBERTa checkpoint** in this package (`ZIP_INCLUDE_WEIGHTS=false`).
+   GPU latency and cost are modelled. The first follow-up is to export the Colab
+   checkpoint and replace the modelled GPU numbers with measured ones.
+3. **Load generator co-located** with the service; dedicated-client results
+   should be better. Re-run on a cloud VM before quoting capacity to customers.
+4. **Single-node Redis** in the Compose path; the K8s path uses a managed,
+   multi-AZ cache.
+5. **No formal privacy review**: the API receives customer text. Production
+   should add per-tenant retention controls and a DPA before handling sensitive
+   data.
+

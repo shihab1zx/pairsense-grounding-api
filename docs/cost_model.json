@@ -1,0 +1,156 @@
+{
+  "as_of": "December 2026",
+  "region": "us-east-1",
+  "currency": "USD",
+  "assumptions": {
+    "hours_per_month": 730.0,
+    "tfidf_rps_per_pod": 250.0,
+    "gpu_rps_per_a10g": 300.0,
+    "demo_hours": 4.0
+  },
+  "scenarios": [
+    {
+      "key": "demo",
+      "title": "A. Demo day (single VM)",
+      "summary": "One VM for 4 h, torn down afterwards. Sized for the bonus-demo budget.",
+      "capacity_rps": 0.0,
+      "planning_rps": 0.0,
+      "monthly_usd": 2.09,
+      "usd_per_1k_requests": null,
+      "lines": [
+        {
+          "name": "Compute",
+          "detail": "1 x g5.xlarge spot (A10G)",
+          "usd": 1.6
+        },
+        {
+          "name": "Storage",
+          "detail": "40 GiB gp3 root volume, prorated",
+          "usd": 0.0175
+        },
+        {
+          "name": "Network",
+          "detail": "elastic IP + egress (5 GB)",
+          "usd": 0.47
+        },
+        {
+          "name": "TLS",
+          "detail": "Let's Encrypt via Caddy (sslip.io if no domain)",
+          "usd": 0.0
+        }
+      ]
+    },
+    {
+      "key": "launch",
+      "title": "B. Launch (single region, 2 AZ)",
+      "summary": "Pilot customers. DeBERTa on one spot A10G, TF-IDF on CPU pods, managed Redis, managed monitoring.",
+      "capacity_rps": 800.0,
+      "planning_rps": 20.0,
+      "monthly_usd": 619.37,
+      "usd_per_1k_requests": 0.011784,
+      "lines": [
+        {
+          "name": "GPU inference",
+          "detail": "1 x g5.xlarge spot (DeBERTa primary)",
+          "usd": 292.0
+        },
+        {
+          "name": "CPU inference",
+          "detail": "2 x c7g.xlarge (API + TF-IDF fallback)",
+          "usd": 211.7
+        },
+        {
+          "name": "Load balancer",
+          "detail": "ALB, 1 h + 2 LCU",
+          "usd": 28.105
+        },
+        {
+          "name": "Cache",
+          "detail": "ElastiCache Redis cache.t4g.small",
+          "usd": 23.36
+        },
+        {
+          "name": "NAT",
+          "detail": "1 NAT gateway (private subnets)",
+          "usd": 32.85
+        },
+        {
+          "name": "Object storage",
+          "detail": "50 GB S3 artifacts + 10 GB ECR",
+          "usd": 2.15
+        },
+        {
+          "name": "Logs/metrics",
+          "detail": "25 GB logs + 20 custom metrics",
+          "usd": 18.5
+        },
+        {
+          "name": "DNS/secrets",
+          "detail": "Route 53 zone + 3 secrets",
+          "usd": 1.7
+        },
+        {
+          "name": "Egress",
+          "detail": "100 GB / month",
+          "usd": 9.0
+        }
+      ]
+    },
+    {
+      "key": "growth",
+      "title": "C. Growth (multi-AZ, 3 AZ)",
+      "summary": "Production SLA. Two GPU replicas behind an HPA, three CPU pods, zone-spread, HA Redis, 90-day metrics.",
+      "capacity_rps": 1350.0,
+      "planning_rps": 60.0,
+      "monthly_usd": 1227.53,
+      "usd_per_1k_requests": 0.007785,
+      "lines": [
+        {
+          "name": "GPU inference",
+          "detail": "2 x g5.xlarge spot (2 AZ)",
+          "usd": 584.0
+        },
+        {
+          "name": "CPU inference",
+          "detail": "3 x c7g.xlarge (API + TF-IDF fallback)",
+          "usd": 317.55
+        },
+        {
+          "name": "Load balancer",
+          "detail": "ALB + 6 LCU",
+          "usd": 51.465
+        },
+        {
+          "name": "Cache",
+          "detail": "ElastiCache Redis cache.t4g.small, multi-AZ",
+          "usd": 46.72
+        },
+        {
+          "name": "NAT",
+          "detail": "2 NAT gateways (2 AZ)",
+          "usd": 65.7
+        },
+        {
+          "name": "Object storage",
+          "detail": "200 GB S3 + 30 GB ECR",
+          "usd": 7.6
+        },
+        {
+          "name": "Logs/metrics",
+          "detail": "100 GB logs + 40 metrics + 90-day retention",
+          "usd": 62.0
+        },
+        {
+          "name": "DNS/secrets",
+          "detail": "Route 53 + 5 secrets",
+          "usd": 2.5
+        },
+        {
+          "name": "Egress",
+          "detail": "1 TB / month",
+          "usd": 90.0
+        }
+      ]
+    }
+  ]
+}

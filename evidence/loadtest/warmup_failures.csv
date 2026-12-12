@@ -1,0 +1,2 @@
+Method,Name,Error,Occurrences,First Seen,Last Seen
+POST,POST /v1/pairs,CatchResponseError('pair returned consistent=false'),6,2026-12-11T15:01:39Z,2026-12-11T15:01:49Z

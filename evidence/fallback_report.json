@@ -1,0 +1,53 @@
+{
+  "dev_rows": 660,
+  "reversible_pairs": 277,
+  "systems": {
+    "tfidf_directional": {
+      "none": {
+        "weighted_f1": 0.625252,
+        "soft_cons": 0.880866,
+        "hard_cons": 0.67148,
+        "reversible_pairs": 277,
+        "accuracy": 0.631818
+      },
+      "reversible_only": {
+        "weighted_f1": 0.629446,
+        "soft_cons": 0.909747,
+        "hard_cons": 0.685921,
+        "reversible_pairs": 277,
+        "accuracy": 0.636364
+      },
+      "symmetric_neg": {
+        "weighted_f1": 0.64267,
+        "soft_cons": 0.935018,
+        "hard_cons": 0.700361,
+        "reversible_pairs": 277,
+        "accuracy": 0.64697
+      }
+    },
+    "lexical_heuristic": {
+      "none": {
+        "weighted_f1": 0.390124,
+        "soft_cons": 0.32491,
+        "hard_cons": 0.292419,
+        "reversible_pairs": 277,
+        "accuracy": 0.4
+      },
+      "reversible_only": {
+        "weighted_f1": 0.390124,
+        "soft_cons": 0.32491,
+        "hard_cons": 0.292419,
+        "reversible_pairs": 277,
+        "accuracy": 0.4
+      },
+      "symmetric_neg": {
+        "weighted_f1": 0.390124,
+        "soft_cons": 0.32491,
+        "hard_cons": 0.292419,
+        "reversible_pairs": 277,
+        "accuracy": 0.4
+      }
+    }
+  },
+  "note": "Scores are on the official Track 1 dev split. 'none' is the raw directional model; 'reversible_only' is the production decoding; 'symmetric_neg' is the NEG<->NEG ablation used by the TF-IDF report."
+}
