@@ -82,6 +82,7 @@ jobs:
             -H "content-type: application/json" \
             -d '{"primary_enabled":false}' | tee /tmp/admin_disabled.json
           body=$(curl -fsS -X POST "$HOST/v1/nli" \
+            -H "X-API-Key: $API_KEY" \
             -H "Content-Type: application/json" \
             -d '{"text1":"a man is playing a guitar","text2":"a man is playing an instrument"}')
           echo "$body"
