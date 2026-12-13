@@ -65,6 +65,11 @@ def main() -> int:
     parser.add_argument("--p95-ms", type=float, default=500.0)
     parser.add_argument("--max-error-rate", type=float, default=0.01)
     parser.add_argument("--hourly-usd", type=float, default=0.0, help="instance price for cost per 1k")
+    parser.add_argument(
+        "--title",
+        default="PairSense Grounding API - local capacity evidence",
+        help="dashboard title (use a cloud-specific title for deployed runs)",
+    )
     parser.add_argument("--out", default="")
     args = parser.parse_args()
 
@@ -166,7 +171,7 @@ def main() -> int:
     lines += [f"evidence: {args.prefix}_summary.csv + raw Locust CSVs"]
     axes[3].text(0.0, 0.95, "\n".join(lines), va="top", fontsize=11, family="monospace")
 
-    fig.suptitle("PairSense Grounding API - local capacity evidence", fontsize=14)
+    fig.suptitle(args.title, fontsize=14)
     fig.tight_layout()
     fig.savefig(out_dir / f"{args.prefix}_dashboard.png", dpi=160)
     print(json.dumps({k: payload[k] for k in ("max_sustained_users", "at_stage")}, indent=2))

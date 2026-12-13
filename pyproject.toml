@@ -16,8 +16,9 @@ dependencies = [
   "numpy>=1.24",
   "scipy>=1.10",
   # The shipped TF-IDF artifact was serialized with scikit-learn 1.9.1.
-  # Older releases cannot unpickle its LogisticRegression safely.
-  "scikit-learn>=1.9,<2",
+  # Older releases cannot unpickle its LogisticRegression safely, and newer
+  # releases warn on load, so keep the serialization minor pinned.
+  "scikit-learn>=1.9.1,<1.10",
   "joblib>=1.3",
   "prometheus-client>=0.19",
   "redis>=5.0",
