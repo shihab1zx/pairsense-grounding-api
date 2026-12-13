@@ -51,7 +51,7 @@ service uses the shipped TF-IDF artifact: raw `/v1/nli` scores 0.6253 / 0.8809 /
 | [`docs/COSTS.md`](docs/COSTS.md) | Generated cost model and unit economics |
 | [`docs/RUNBOOK.md`](docs/RUNBOOK.md) | Deploy, verify, scale, failure drill, incident, teardown |
 | [`evidence/`](evidence/) | Raw Locust CSVs, summaries, Prometheus deltas, dashboards |
-| [`research/dico_nli_task2_track1_v7_1_updated_20261213.ipynb`](research/dico_nli_task2_track1_v7_1_updated_20261213.ipynb) | Updated research notebook |
+| [`research/dico_nli_task2_track1.ipynb`](research/dico_nli_task2_track1.ipynb) | Latest Track 1 research notebook |
 | [`evidence/research/latest_research_results.md`](evidence/research/latest_research_results.md) | Latest metrics and paired-bootstrap decisions |
 | [`evidence/research/dico_nli_results_20261213_154034.zip`](evidence/research/dico_nli_results_20261213_154034.zip) | Source results archive (Git LFS; no model weights) |
 
