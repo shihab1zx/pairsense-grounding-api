@@ -63,8 +63,9 @@ with 0.62 % errors.
 
 ## Quickstart
 
-Requires Python 3.10+. The repo ships a TF-IDF artifact so the default configuration runs on CPU
-without the (large) DeBERTa checkpoint.
+Requires Python 3.11+ (the shipped TF-IDF artifact was serialized with
+scikit-learn 1.9.1). The repo ships the artifact so the default configuration
+runs on CPU without the (large) DeBERTa checkpoint.
 
 ```bash
 python -m venv .venv
