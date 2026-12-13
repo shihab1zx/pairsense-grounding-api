@@ -1,0 +1,44 @@
+Method,Name,Error,Occurrences,First Seen,Last Seen
+GET,GET /readyz,CatchResponseError('HTTP 429'),20,2026-12-13T01:54:23Z,2026-12-13T01:54:57Z
+POST,POST /v1/nli,"CatchResponseError('single: HTTP 503 {""detail"":""inference queue full"",""request_id"":""def1a8ac24304612baede3a291fed8be""}')",1,2026-12-13T01:54:36Z,2026-12-13T01:54:36Z
+POST,POST /v1/nli,"CatchResponseError('single: HTTP 503 {""detail"":""inference queue full"",""request_id"":""34a3120bbc774b3faffca1de82cb8614""}')",1,2026-12-13T01:54:36Z,2026-12-13T01:54:36Z
+POST,POST /v1/nli,"CatchResponseError('single: HTTP 503 {""detail"":""inference queue full"",""request_id"":""bcbc27acb8f1472c80d032326ffc62d3""}')",1,2026-12-13T01:54:36Z,2026-12-13T01:54:36Z
+POST,POST /v1/nli:batch,"CatchResponseError('batch: HTTP 503 {""detail"":""inference queue full"",""request_id"":""efbd0de3659646dc97e45a1d391af99c""}')",1,2026-12-13T01:54:25Z,2026-12-13T01:54:25Z
+POST,POST /v1/nli,CatchResponseError('single: HTTP 429 '),326,2026-12-13T01:54:23Z,2026-12-13T01:54:58Z
+POST,POST /v1/pairs,"CatchResponseError('pairs: HTTP 503 {""detail"":""inference queue full"",""request_id"":""1fc51ec2aba046b983df5701417a3180""}')",1,2026-12-13T01:54:25Z,2026-12-13T01:54:25Z
+POST,POST /v1/pairs,"CatchResponseError('pairs: HTTP 503 {""detail"":""inference queue full"",""request_id"":""5c91ad34c0764bd1963467d23776f8e3""}')",1,2026-12-13T01:54:36Z,2026-12-13T01:54:36Z
+POST,POST /v1/nli,"CatchResponseError('single: HTTP 503 {""detail"":""inference queue full"",""request_id"":""9406c4fcf21841839b1fcf1ef5cd7527""}')",1,2026-12-13T01:54:25Z,2026-12-13T01:54:25Z
+POST,POST /v1/pairs,"CatchResponseError('pairs: HTTP 503 {""detail"":""inference queue full"",""request_id"":""dc9d3c3590864c6c93e271e817212900""}')",1,2026-12-13T01:54:36Z,2026-12-13T01:54:36Z
+POST,POST /v1/nli,"CatchResponseError('single: HTTP 503 {""detail"":""inference queue full"",""request_id"":""889fe6844662498c868e42952f51c985""}')",1,2026-12-13T01:54:36Z,2026-12-13T01:54:36Z
+POST,POST /v1/nli:batch,"CatchResponseError('batch: HTTP 503 {""detail"":""inference queue full"",""request_id"":""46bcc9e1978f4a81a1c6380823eef3d6""}')",1,2026-12-13T01:54:25Z,2026-12-13T01:54:25Z
+POST,POST /v1/pairs,"CatchResponseError('pairs: HTTP 503 {""detail"":""inference queue full"",""request_id"":""aa323665900d43dd9f89892f08f02536""}')",1,2026-12-13T01:54:36Z,2026-12-13T01:54:36Z
+POST,POST /v1/nli,"CatchResponseError('single: HTTP 503 {""detail"":""inference queue full"",""request_id"":""153ff7be4e4441488c88c31f7e5d73d8""}')",1,2026-12-13T01:54:36Z,2026-12-13T01:54:36Z
+POST,POST /v1/nli:batch,"CatchResponseError('batch: HTTP 503 {""detail"":""inference queue full"",""request_id"":""0b13d9cfc03446c69c4ffc44fa5dfc85""}')",1,2026-12-13T01:54:36Z,2026-12-13T01:54:36Z
+POST,POST /v1/pairs,"CatchResponseError('pairs: HTTP 503 {""detail"":""inference queue full"",""request_id"":""d0c80285af17464f9a11a6607d4d9e4e""}')",1,2026-12-13T01:54:25Z,2026-12-13T01:54:25Z
+POST,POST /v1/nli,"CatchResponseError('single: HTTP 503 {""detail"":""inference queue full"",""request_id"":""ab89b0302e994f32b2a68a8ba985be77""}')",1,2026-12-13T01:54:36Z,2026-12-13T01:54:36Z
+POST,POST /v1/pairs,CatchResponseError('pairs: HTTP 429 '),124,2026-12-13T01:54:23Z,2026-12-13T01:54:58Z
+POST,POST /v1/nli,"CatchResponseError('single: HTTP 503 {""detail"":""inference queue full"",""request_id"":""d3fae73cf2b44f4d8670c5d041af9a00""}')",1,2026-12-13T01:54:25Z,2026-12-13T01:54:25Z
+POST,POST /v1/nli:batch,"CatchResponseError('batch: HTTP 503 {""detail"":""inference queue full"",""request_id"":""9c3c36ad019c4302bddccbb4c874d6c7""}')",1,2026-12-13T01:54:36Z,2026-12-13T01:54:36Z
+POST,POST /v1/pairs,"CatchResponseError('pairs: HTTP 503 {""detail"":""inference queue full"",""request_id"":""1c369a5c22a6461094efd00f88d4320a""}')",1,2026-12-13T01:54:36Z,2026-12-13T01:54:36Z
+POST,POST /v1/nli,"CatchResponseError('single: HTTP 503 {""detail"":""inference queue full"",""request_id"":""8d27f09809ba4aff91a27fb12e4b9c4f""}')",1,2026-12-13T01:54:36Z,2026-12-13T01:54:36Z
+POST,POST /v1/pairs,"CatchResponseError('pairs: HTTP 503 {""detail"":""inference queue full"",""request_id"":""09731cab49694aaf9d53ba0ae23d6537""}')",1,2026-12-13T01:54:25Z,2026-12-13T01:54:25Z
+POST,POST /v1/pairs,"CatchResponseError('pairs: HTTP 503 {""detail"":""inference queue full"",""request_id"":""53168f3bc39e413e953a20053aa40e65""}')",1,2026-12-13T01:54:36Z,2026-12-13T01:54:36Z
+POST,POST /v1/nli,"CatchResponseError('single: HTTP 503 {""detail"":""inference queue full"",""request_id"":""137ce919f7e1467eab29cb484fa6e6d3""}')",1,2026-12-13T01:54:36Z,2026-12-13T01:54:36Z
+POST,POST /v1/nli:batch,"CatchResponseError('batch: HTTP 503 {""detail"":""inference queue full"",""request_id"":""3e5f3089b9d4438ca8a6a3be47cd5e87""}')",1,2026-12-13T01:54:36Z,2026-12-13T01:54:36Z
+POST,POST /v1/pairs,"CatchResponseError('pairs: HTTP 503 {""detail"":""inference queue full"",""request_id"":""b12b033e932748caad01a783288e469d""}')",1,2026-12-13T01:54:36Z,2026-12-13T01:54:36Z
+POST,POST /v1/nli,"CatchResponseError('single: HTTP 503 {""detail"":""inference queue full"",""request_id"":""adda26622f914c4dbe23d7519cf686c7""}')",1,2026-12-13T01:54:36Z,2026-12-13T01:54:36Z
+POST,POST /v1/nli,"CatchResponseError('single: HTTP 503 {""detail"":""inference queue full"",""request_id"":""111d209ae40947faac72f7cf415bca07""}')",1,2026-12-13T01:54:36Z,2026-12-13T01:54:36Z
+POST,POST /v1/nli:batch,"CatchResponseError('batch: HTTP 503 {""detail"":""inference queue full"",""request_id"":""36274748d1e143b19ddec24515f2d227""}')",1,2026-12-13T01:54:36Z,2026-12-13T01:54:36Z
+POST,POST /v1/pairs,"CatchResponseError('pairs: HTTP 503 {""detail"":""inference queue full"",""request_id"":""1fdba069e5df488283fc33809d64a9c0""}')",1,2026-12-13T01:54:36Z,2026-12-13T01:54:36Z
+POST,POST /v1/pairs,"CatchResponseError('pairs: HTTP 503 {""detail"":""inference queue full"",""request_id"":""653d029aa220488e9b2359d74ab6c355""}')",1,2026-12-13T01:54:36Z,2026-12-13T01:54:36Z
+POST,POST /v1/nli,"CatchResponseError('single: HTTP 503 {""detail"":""inference queue full"",""request_id"":""528125fe3f764678ba269ae400f6e752""}')",1,2026-12-13T01:54:36Z,2026-12-13T01:54:36Z
+POST,POST /v1/pairs,"CatchResponseError('pairs: HTTP 503 {""detail"":""inference queue full"",""request_id"":""3c3ae3d019454fb38c71142765713b98""}')",1,2026-12-13T01:54:25Z,2026-12-13T01:54:25Z
+POST,POST /v1/pairs,"CatchResponseError('pairs: HTTP 503 {""detail"":""inference queue full"",""request_id"":""e8e0c55f566542f3bff65ff9857c472c""}')",1,2026-12-13T01:54:36Z,2026-12-13T01:54:36Z
+POST,POST /v1/nli,"CatchResponseError('single: HTTP 503 {""detail"":""inference queue full"",""request_id"":""147004ca84354d579ec540c22075bbd0""}')",1,2026-12-13T01:54:36Z,2026-12-13T01:54:36Z
+POST,POST /v1/pairs,"CatchResponseError('pairs: HTTP 503 {""detail"":""inference queue full"",""request_id"":""1d09ddf6b3f54e8aa21ece9a4e9e7892""}')",1,2026-12-13T01:54:25Z,2026-12-13T01:54:25Z
+POST,POST /v1/nli,"CatchResponseError('single: HTTP 503 {""detail"":""inference queue full"",""request_id"":""d6ef7bc7a8a84b4192212b56d0e60fa1""}')",1,2026-12-13T01:54:36Z,2026-12-13T01:54:36Z
+POST,POST /v1/nli:batch,CatchResponseError('batch: HTTP 429 '),83,2026-12-13T01:54:23Z,2026-12-13T01:54:58Z
+POST,POST /v1/nli,"CatchResponseError('single: HTTP 503 {""detail"":""inference queue full"",""request_id"":""2c85a1aa09e74d0fa345f374f2da3d80""}')",1,2026-12-13T01:54:25Z,2026-12-13T01:54:25Z
+POST,POST /v1/nli:batch,"CatchResponseError('batch: HTTP 503 {""detail"":""inference queue full"",""request_id"":""7d9cd41cea4c41c8bcbba17b30e87596""}')",1,2026-12-13T01:54:36Z,2026-12-13T01:54:36Z
+POST,POST /v1/pairs,"CatchResponseError('pairs: HTTP 503 {""detail"":""inference queue full"",""request_id"":""595f24676918497882675e222d8b2002""}')",1,2026-12-13T01:54:36Z,2026-12-13T01:54:36Z
+POST,POST /v1/pairs,"CatchResponseError('pairs: HTTP 503 {""detail"":""inference queue full"",""request_id"":""ac2a31f3c90146bd9bc67e726af5f7e7""}')",1,2026-12-13T01:54:36Z,2026-12-13T01:54:36Z

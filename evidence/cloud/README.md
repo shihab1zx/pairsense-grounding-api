@@ -1,0 +1,24 @@
+# Live cloud evidence
+
+These files were captured from the free GitHub Codespaces demo on 2026-12-13.
+The service ran in Docker (`pairsense-cloud`, image `pairsense/api:cloud`) on a
+2-vCPU / 8 GB West Europe workspace, behind the Cloudflare Quick Tunnel:
+
+- Base URL: https://recent-entry-jenny-maintenance.trycloudflare.com
+- Direct fallback: https://pairsense-demo-7v5vvvw6qj6rfw6vr-8000.app.github.dev
+- Public inference key: `pairsense-demo-2026` (demo-only; no admin rights)
+- Image commit: `5db8d8f`
+
+| File | What it is |
+|---|---|
+| `healthz.json`, `version.json` | Unauthenticated liveness and model/build metadata |
+| `admin_state_after_capacity.json` | Tier, breaker and cache state after the external staircase |
+| `metrics_after_capacity.txt` | Prometheus snapshot before the container was recreated for the final demo |
+| `endpoint_checks.txt` | Public HTTPS checks for `/healthz`, `/readyz`, `/version`, `/openapi.json`, `/docs`, `/v1/nli`, `/v1/pairs`, `/v1/nli:batch`, plus missing/invalid-key responses |
+| `live_demo.txt` | Operator `scripts/demo.py` run against the public URL, including the kill switch and recovery |
+| `environment.txt` | Host/CPU/memory, Docker/container/image, repo commit, cloudflared location, and redacted config keys |
+| `failure_verification.txt` | Cleaned counter/readiness excerpt from workflow run `49054281653` |
+
+Secrets are redacted. The admin token is not stored in this repository. These
+are **measured** demo artifacts, not a production SLA or a cloud bill; see
+`docs/DESIGN.md` §8.5 and §9.3 for the interpretation and limits.

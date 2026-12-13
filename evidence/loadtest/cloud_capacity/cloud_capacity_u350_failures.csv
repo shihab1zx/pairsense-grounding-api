@@ -1,0 +1,5 @@
+Method,Name,Error,Occurrences,First Seen,Last Seen
+GET,GET /readyz,CatchResponseError('HTTP 429'),4,2026-12-13T01:53:42Z,2026-12-13T01:53:53Z
+POST,POST /v1/nli,CatchResponseError('single: HTTP 429 '),43,2026-12-13T01:53:42Z,2026-12-13T01:53:53Z
+POST,POST /v1/pairs,CatchResponseError('pairs: HTTP 429 '),16,2026-12-13T01:53:42Z,2026-12-13T01:53:53Z
+POST,POST /v1/nli:batch,CatchResponseError('batch: HTTP 429 '),11,2026-12-13T01:53:42Z,2026-12-13T01:53:53Z

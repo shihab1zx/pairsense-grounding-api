@@ -1,0 +1,89 @@
+{
+  "prefix": "cloud_failure",
+  "thresholds": {
+    "p95_ms": 500.0,
+    "max_error_rate": 0.01
+  },
+  "max_sustained_users": 300,
+  "at_stage": {
+    "users": 300,
+    "requests": 21007,
+    "failures": 0,
+    "error_rate": 0.0,
+    "rps": 467.53265289686055,
+    "p50_ms": 150.0,
+    "p95_ms": 320.0,
+    "p99_ms": 410.0,
+    "avg_ms": 177.93980373637316,
+    "max_ms": 708.3234759999755,
+    "raw": "cloud_failure_u300_stats.csv",
+    "usd_per_1k_requests": null
+  },
+  "stages": [
+    {
+      "users": 25,
+      "requests": 1852,
+      "failures": 0,
+      "error_rate": 0.0,
+      "rps": 41.32322619189512,
+      "p50_ms": 150.0,
+      "p95_ms": 170.0,
+      "p99_ms": 260.0,
+      "avg_ms": 151.79659226835915,
+      "max_ms": 427.1042320000049,
+      "raw": "cloud_failure_u25_stats.csv"
+    },
+    {
+      "users": 50,
+      "requests": 3712,
+      "failures": 0,
+      "error_rate": 0.0,
+      "rps": 82.64945621439408,
+      "p50_ms": 150.0,
+      "p95_ms": 170.0,
+      "p99_ms": 230.0,
+      "avg_ms": 150.05927871821152,
+      "max_ms": 1201.7977779999853,
+      "raw": "cloud_failure_u50_stats.csv"
+    },
+    {
+      "users": 100,
+      "requests": 7352,
+      "failures": 0,
+      "error_rate": 0.0,
+      "rps": 163.674283127716,
+      "p50_ms": 150.0,
+      "p95_ms": 170.0,
+      "p99_ms": 240.0,
+      "avg_ms": 150.02239771286702,
+      "max_ms": 674.078129999998,
+      "raw": "cloud_failure_u100_stats.csv"
+    },
+    {
+      "users": 200,
+      "requests": 14655,
+      "failures": 0,
+      "error_rate": 0.0,
+      "rps": 326.2670579134394,
+      "p50_ms": 150.0,
+      "p95_ms": 200.0,
+      "p99_ms": 280.0,
+      "avg_ms": 153.23046012371262,
+      "max_ms": 455.89297300000453,
+      "raw": "cloud_failure_u200_stats.csv"
+    },
+    {
+      "users": 300,
+      "requests": 21007,
+      "failures": 0,
+      "error_rate": 0.0,
+      "rps": 467.53265289686055,
+      "p50_ms": 150.0,
+      "p95_ms": 320.0,
+      "p99_ms": 410.0,
+      "avg_ms": 177.93980373637316,
+      "max_ms": 708.3234759999755,
+      "raw": "cloud_failure_u300_stats.csv"
+    }
+  ]
+}

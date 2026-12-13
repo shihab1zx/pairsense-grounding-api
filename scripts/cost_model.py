@@ -183,6 +183,19 @@ def markdown(scenarios: list[Scenario], args) -> str:
         lines.append(f"| {s.title} | {cap} | {plan} | ${s.monthly:,.2f} | {per} |")
     lines += [
         "",
+        "## Free live cloud demo (measured)",
+        "",
+        "- **GitHub Codespaces `basicLinux32gb`:** 2 vCPU / 8 GB RAM / 32 GB storage. "
+        "The free personal quota is 120 core-hours/month at the time of writing; a "
+        "two-core workspace consumes two core-hours per wall-clock hour. The demo used "
+        "a single temporary workspace and no card, subscription or paid upgrade.",
+        "- **Cloudflare Quick Tunnel:** $0, account-free HTTPS ingress. It is ephemeral, "
+        "has no SLA, and is not a production load balancer.",
+        "- **GitHub Actions:** the external Locust runner is free for a public repository. "
+        "The raw run is retained as a workflow artifact.",
+        "- **Measured demo cost: $0.00** within the free quota. This path is separate from "
+        "the AWS Stage A/B/C model above; it is a validation demo, not the production bill.",
+        "",
         "## Guardrails",
         "",
         "- **Budget alerts:** AWS Budgets at $20 actual / $10 forecast, plus a hard $50 monthly cap.",
@@ -222,6 +235,17 @@ def main() -> int:
             "tfidf_rps_per_pod": args.tfidf_rps,
             "gpu_rps_per_a10g": args.gpu_rps,
             "demo_hours": args.demo_hours,
+        },
+        "free_cloud_demo": {
+            "provider": "GitHub Codespaces basicLinux32gb",
+            "cores": 2,
+            "ram_gb": 8,
+            "storage_gb": 32,
+            "free_core_hours_per_month": 120,
+            "within_free_quota": True,
+            "measured_cost_usd": 0.0,
+            "ingress": "Cloudflare Quick Tunnel (free, ephemeral, no SLA)",
+            "load_generator": "GitHub Actions public runner (free)",
         },
         "scenarios": [
             {

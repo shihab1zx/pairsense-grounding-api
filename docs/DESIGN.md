@@ -30,8 +30,9 @@ runs a two-tier ladder, **TF-IDF -> heuristic**; the optional **GPU
 configuration** runs **DeBERTa -> TF-IDF -> heuristic**. If the GPU model is
 unavailable, the service degrades to TF-IDF and then to the lexical heuristic;
 **every request still receives a label**. The
-failure drill in §9 proves this with the primary model switched off: 21,173
-pairs served, 0 errors, 0 primary-tier predictions.
+failure drill in §9 proves this with the primary model switched off: locally,
+21,173 pairs served, 0 errors, 0 primary-tier predictions; on the live cloud
+host, 106,971 fallback pairs at 300 users, 0 errors and 0 primary predictions.
 
 On a 4-core laptop the no-cache service sustained **200 concurrent Locust users
 at 298 req/s, p95 420 ms, 0.00 % errors**. A hot cache raises the sustained load
@@ -292,7 +293,7 @@ The service exports:
 | `pairsense_inference_duration_seconds{tier}` | histogram | model latency vs HTTP latency |
 | `pairsense_batch_size` | histogram | batching efficiency |
 | `pairsense_cache_events_total{event}` | counter | hit rate and Redis health |
-| `pairsense_model_tier_total{tier}` | counter | primary/fallback/heuristic mix |
+| `pairsense_model_tier_total{tier}` | counter | served-by-tier mix (`tfidf`, `heuristic`, or `deberta`) |
 | `pairsense_fallback_total{from_tier,to_tier}` | counter | degradation events |
 | `pairsense_model_errors_total{tier}` | counter | model health |
 | `pairsense_circuit_open{tier}` | gauge | breaker state |
@@ -373,6 +374,51 @@ no-cache run, and p95 falls from 420 ms to 310 ms (-26 %). Raw data is in
 - The 30 s pilot staircase (`evidence/loadtest/short30s/`) gave noisier,
   non-monotonic tails. Only the 60 s data is used for the capacity claim.
 
+### 8.5 Live cloud staircase (measured, external client)
+
+The bonus demo was also measured on the free cloud host used for the live URL:
+a **2-vCPU / 8 GB GitHub Codespace in West Europe**, running the Python 3.12
+Docker image with the default TF-IDF -> heuristic ladder, cache off, no Redis,
+and a 60,000 req/min application limit. Locust 2.48 ran on a separate
+GitHub-hosted Ubuntu runner and sent the same 60/20/15/5 mix through the public
+Cloudflare Quick Tunnel. Each stage ran for 45 s; the load generator did not
+share CPU with the service.
+
+| Users | Throughput (req/s) | p50 (ms) | p95 (ms) | p99 (ms) | Errors |
+|---:|---:|---:|---:|---:|---:|
+| 5 | 8.0 | 190 | 220 | 400 | 0.00 % |
+| 10 | 15.1 | 190 | 220 | 280 | 0.00 % |
+| 20 | 30.2 | 180 | 210 | 290 | 0.00 % |
+| 30 | 46.1 | 180 | 210 | 300 | 0.00 % |
+| 50 | 76.5 | 180 | 210 | 290 | 0.00 % |
+| 75 | 115.9 | 180 | 210 | 280 | 0.00 % |
+| 100 | 153.3 | 180 | 210 | 310 | 0.00 % |
+| 150 | 250.1 | 140 | 180 | 250 | 0.00 % |
+| 200 | 324.1 | 140 | 250 | 350 | 0.00 % |
+| 250 | 387.8 | 150 | 340 | 450 | 0.00 % |
+| **300** | **406.7** | **240** | **470** | **650** | **0.07 %** |
+| 350 | 430.9 | 310 | 560 | 720 | 0.38 % |
+| 400 | 441.5 | 400 | 720 | 940 | 2.98 % |
+| 450 | 472.1 | 470 | 710 | 860 | 8.56 % |
+| 500 | 506.9 | 540 | 740 | 830 | 17.50 % |
+
+**Maximum sustained cloud load at the stated SLO: 300 concurrent users,
+406.7 req/s, p95 470 ms, 0.07 % errors** (18,262 requests in the stage). The 350
+user stage misses the latency SLO at 560 ms; 400+ users also exceed the 1 %
+error budget because the inference queue returns `503 inference queue full` and
+the edge returns some `429`s. The 13 errors in the 300-user stage are all
+one-instant HTTP 429s from the forwarding edge; the application's
+`pairsense_rejected_total` counter stayed empty, so they are not application
+rate limiting.
+
+This is a **free demo, not a production capacity claim**: the edge is a Quick
+Tunnel with no SLA, and the 2-core workspace is shared with the workspace agent.
+The raw CSVs, combined summary and rendered dashboard are in
+`evidence/loadtest/cloud_capacity/`; the complete workflow is
+`.github/workflows/loadtest-cloud.yml`.
+
+![Cloud capacity dashboard](../evidence/loadtest/cloud_capacity/cloud_capacity_dashboard.png)
+
 ---
 
 ## 9. Failure drill — primary model switched off
@@ -411,6 +457,40 @@ was flushed as part of the toggle.
 
 ![Failure drill dashboard](../evidence/loadtest/failure_dashboard.png)
 
+### 9.3 Cloud failure drill (measured, external client)
+
+The same drill was repeated on the live 2-core Codespace through the Cloudflare
+tunnel. The workflow disabled the primary, checked a real degraded response,
+ran Locust at **25/50/100/200/300 users** for 45 s each with
+`EXPECT_FALLBACK=1`, then verified the Prometheus counters and restored the
+primary in an `always()` recovery step.
+
+| Users | Throughput | p95 | p99 | Errors | Tier served |
+|---:|---:|---:|---:|---:|---|
+| 25 | 41.3 req/s | 170 ms | 260 ms | 0.00 % | heuristic |
+| 50 | 82.6 req/s | 170 ms | 230 ms | 0.00 % | heuristic |
+| 100 | 163.7 req/s | 170 ms | 240 ms | 0.00 % | heuristic |
+| 200 | 326.3 req/s | 200 ms | 280 ms | 0.00 % | heuristic |
+| **300** | **467.5 req/s** | **320 ms** | **410 ms** | **0.00 %** | **heuristic** |
+
+The workflow log records the counter delta:
+
+```
+pairsense_model_tier_total{tier="tfidf"}      unchanged (delta 0)
+pairsense_model_tier_total{tier="heuristic"}  +106,971 pairs
+x-model-degraded: 1
+{"status":"degraded","primary_loaded":true,"primary_enabled":false,
+ "tiers":["tfidf","heuristic"],"cache":"none"}
+```
+
+**106,971 pairs served by the fallback, zero primary predictions, zero failed
+requests, and the 500 ms p95 SLO met through 300 users.** The primary was
+restored successfully after the run. Raw CSVs, the dashboard and the verification
+log are in `evidence/loadtest/cloud_failure/` and
+`evidence/cloud/failure_verification.txt`.
+
+![Cloud failure drill dashboard](../evidence/loadtest/cloud_failure/cloud_failure_dashboard.png)
+
 ---
 
 ## 10. Cost model
@@ -426,11 +506,14 @@ estimates, not a bill.
 | B. Launch | 1 GPU spot + 2 CPU pods + ALB + Redis + NAT | **$619** | $0.0118 / 1k @ 20 req/s |
 | C. Growth | 2 GPU + 3 CPU pods, 3 AZ, HA Redis | **$1,228** | $0.0078 / 1k @ 60 req/s |
 
-The demo is cheap enough to run on free credits. The launch stage breaks even
-at roughly 13 customers on the $49 Starter plan; the growth stage at roughly 4
-customers on the $299 Growth plan (or ~9 at a $150 blended ARPU; see the
-business plan). Guardrails: AWS Budgets at $20 actual / $10 forecast, a hard
-$50 cap, spot for GPUs, 15-day Prometheus retention, and a teardown checklist.
+The demo is cheap enough to run on free credits. The bonus live demo actually
+used a free 2-core GitHub Codespaces workspace and a Cloudflare Quick Tunnel and
+cost **$0.00 within the personal quota**; it is a validation path, separate from
+the AWS Stage A/B/C model. The launch stage breaks even at roughly 13 customers
+on the $49 Starter plan; the growth stage at roughly 4 customers on the $299
+Growth plan (or ~9 at a $150 blended ARPU; see the business plan). Guardrails:
+AWS Budgets at $20 actual / $10 forecast, a hard $50 cap, spot for GPUs, 15-day
+Prometheus retention, and a teardown checklist.
 
 ---
 
@@ -463,10 +546,13 @@ failure drill, scale, incident checklist, teardown.
 | TF-IDF / heuristic dev quality | **measured** on the official split |
 | 200 users, 298 req/s, p95 420 ms, 0 % errors | **measured** on a 4-core laptop shared with Locust |
 | 331 req/s with a hot cache | **measured**, same caveat |
-| 21,173 fallback pairs, 0 primary | **measured** during the failure drill |
+| 21,173 fallback pairs, 0 primary | **measured** during the local failure drill |
+| 300 users, 406.7 req/s, p95 470 ms, 0.07 % errors | **measured** on the free 2-core Codespace from a separate Actions runner |
+| 300-user cloud fallback drill | **measured** on the same live host; see §9.3 |
 | DeBERTa GPU latency/throughput | **modelled** - the checkpoint is not in this package and no GPU is available here |
-| Cloud bill | **modelled** from list prices |
-| 99.9 % availability | **design target**, not measured |
+| AWS bill | **modelled** from list prices |
+| Free Codespaces/Cloudflare/Actions demo cost | **$0.00 within the free quota**; no card or paid plan used |
+| 99.9 % availability | **design target**, not measured; the free demo has no SLA |
 
 The repository ships a TF-IDF primary so the default configuration runs without
 the missing checkpoint. Setting `PRIMARY_KIND=deberta` and placing the Colab
@@ -511,14 +597,17 @@ python scripts/build_docs.py
 
 ## 14. Limitations and next steps
 
-1. **No cloud deployment was executed in this environment** (no Docker, no cloud
-   credentials). The manifests and cloud-init are complete and tested by
-   review; the user must run the 10-minute VM path to obtain a public URL.
+1. **The live cloud demo is not production.** It runs on a free 2-core GitHub
+   Codespace behind a free Cloudflare Quick Tunnel. The tunnel URL is ephemeral,
+   the workspace has no SLA, and the measured external ceiling is 300 users; 350
+   users already misses p95. The AWS VM/Kubernetes paths remain the production
+   design.
 2. **No DeBERTa checkpoint** in this package (`ZIP_INCLUDE_WEIGHTS=false`).
    GPU latency and cost are modelled. The first follow-up is to export the Colab
    checkpoint and replace the modelled GPU numbers with measured ones.
-3. **Load generator co-located** with the service; dedicated-client results
-   should be better. Re-run on a cloud VM before quoting capacity to customers.
+3. **Local load generator co-located** with the service; the cloud run used a
+   separate runner and is the better external number. Re-measure on the target
+   production topology before quoting capacity to customers.
 4. **Single-node Redis** in the Compose path; the K8s path uses a managed,
    multi-AZ cache.
 5. **No formal privacy review**: the API receives customer text. Production

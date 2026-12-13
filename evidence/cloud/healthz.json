@@ -1,0 +1,1 @@
+{"status":"ok","service_version":"1.0.0","model_version":"track1-cons-l1.0-2026-12","primary_loaded":true,"primary_enabled":true,"redis":false,"labels":["EQUIVALENCE","FORWARD_ENTAILMENT","BACKWARD_ENTAILMENT","NEGATIVE_OTHER"]}

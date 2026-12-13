@@ -1,0 +1,76 @@
+PairSense cloud endpoint checks
+Base URL: https://recent-entry-jenny-maintenance.trycloudflare.com
+Demo key: pairsense-demo-2026 (public, demo-only)
+Timestamp: 2026-12-13T04:08:37.2884435+02:00
+
+PATH /healthz
+{"status":"ok","service_version":"1.0.0","model_version":"track1-cons-l1.0-2026-12","primary_loaded":true,"primary_enabled":true,"redis":false,"labels":["EQUIVALENCE","FORWARD_ENTAILMENT","BACKWARD_ENTAILMENT","NEGATIVE_OTHER"]}
+HTTP_STATUS:200
+
+PATH /readyz
+{"status":"ok","primary_loaded":true,"primary_enabled":true,"tiers":["tfidf","heuristic"],"cache":"none"}
+HTTP_STATUS:200
+
+PATH /version
+{"service":"pairsense-grounding-api","service_version":"1.0.0","model_version":"track1-cons-l1.0-2026-12","task":"SemEval-2027 Task 2 DiCo-NLI (Track 1, English)","labels":["EQUIVALENCE","FORWARD_ENTAILMENT","BACKWARD_ENTAILMENT","NEGATIVE_OTHER"],"tiers":[{"name":"tfidf","model":"tfidf-directional@tfidf_directional"},{"name":"heuristic","model":"lexical-containment-rules@1"}],"primary_loaded":true,"primary_error":null,"decoding":"reversible_only","cache_backend":"none","git_sha":"5db8d8f","started_at":1797127714.1468349}
+HTTP_STATUS:200
+
+PATH /openapi.json
+{"openapi":"3.1.0","info":{"title":"PairSense Grounding API","description":"Directional phrase-level NLI for claim verification. Model: SemEval-2027 Task 2 DiCo-NLI Track 1 (English).","version":"1.0.0"},"paths":{"/v1/nli":{"post":{"summary":"Nli","operationId":"nli_v1_nli_post","parameters":[{"name":"X-API-Key","in":"header","required":false,"schema":{"anyOf":[{"type":"string"},{"type":"null"}],"title":"X-Api-Key"}}],"requestBody":{"required":true,"content":{"application/json":{"schema":{"$ref":"#/components/schemas/PairRequest"}}}},"responses":{"200":{"description":"Successful Response","content":{"application/json":{"schema":{"$ref":"#/components/schemas/Prediction"}}}},"422":{"description":"Validation Error","content":{"application/json":{"schema":{"$ref":"#/components/schemas/HTTPValidationError"}}}}}}},"/v1/nli:batch":{"post":{"summary":"Nli Batch","operationId":"nli_batch_v1_nli_batch_post","parameters":[{"name":"X-API-Key","in":"header","required":false,"schema":{"anyOf":[{"type":"string"},{"type":"null"}],"title":"X-Api-Key"}}],"requestBody":{"required":true,"content":{"application/json":{"schema":{"$ref":"#/components/schemas/BatchRequest"}}}},"responses":{"200":{"description":"Successful Response","content":{"application/json":{"schema":{"$ref":"#/components/schemas/BatchResponse"}}}},"422":{"description":"Validation Error","content":{"application/json":{"schema":{"$ref":"#/components/schemas/HTTPValidationError"}}}}}}},"/v1/pairs":{"post":{"summary":"Pairs","operationId":"pairs_v1_pairs_post","parameters":[{"name":"X-API-Key","in":"header","required":false,"schema":{"anyOf":[{"type":"string"},{"type":"null"}],"title":"X-Api-Key"}}],"requestBody":{"required":true,"content":{"application/json":{"schema":{"$ref":"#/components/schemas/PairRequest"}}}},"responses":{"200":{"description":"Successful Response","content":{"application/json":{"schema":{"$ref":"#/components/schemas/PairResponse"}}}},"422":{"description":"Validation Error","content":{"application/json":{"schema":{"$ref":"#/components/schemas/HTTPValidationError"}}}}}}},"/healthz":{"get":{"summary":"Healthz","operationId":"healthz_healthz_get","responses":{"200":{"description":"Successful Response","content":{"application/json":{"schema":{"$ref":"#/components/schemas/Health"}}}}}}},"/readyz":{"get":{"summary":"Readyz","operationId":"readyz_readyz_get","responses":{"200":{"description":"Successful Response","content":{"application/json":{"schema":{}}}}}}},"/metrics":{"get":{"summary":"Metrics","operationId":"metrics_metrics_get","parameters":[{"name":"X-Metrics-Token","in":"header","required":false,"schema":{"anyOf":[{"type":"string"},{"type":"null"}],"title":"X-Metrics-Token"}}],"responses":{"200":{"description":"Successful Response","content":{"application/json":{"schema":{}}}},"422":{"description":"Validation Error","content":{"application/json":{"schema":{"$ref":"#/components/schemas/HTTPValidationError"}}}}}}},"/version":{"get":{"summary":"Version","operationId":"version_version_get","responses":{"200":{"description":"Successful Response","content":{"application/json":{"schema":{}}}}}}},"/admin/state":{"get":{"summary":"Admin State","operationId":"admin_state_admin_state_get","parameters":[{"name":"X-Admin-Token","in":"header","required":false,"schema":{"anyOf":[{"type":"string"},{"type":"null"}],"title":"X-Admin-Token"}}],"responses":{"200":{"description":"Successful Response","content":{"application/json":{"schema":{"$ref":"#/components/schemas/ModelState"}}}},"422":{"description":"Validation Error","content":{"application/json":{"schema":{"$ref":"#/components/schemas/HTTPValidationError"}}}}}}},"/admin/model":{"post":{"summary":"Admin Model","operationId":"admin_model_admin_model_post","parameters":[{"name":"X-Admin-Token","in":"header","required":false,"schema":{"anyOf":[{"type":"string"},{"type":"null"}],"title":"X-Admin-Token"}}],"requestBody":{"required":true,"content":{"application/json":{"schema":{"$ref":"#/components/schemas/ModelToggle"}}}},"responses":{"200":{"description":"Successful Response","content":{"application/json":{"schema":{"$ref":"#/components/schemas/ModelState"}}}},"422":{"description":"Validation Error","content":{"application/json":{"schema":{"$ref":"#/components/schemas/HTTPValidationError"}}}}}}},"/admin/cache/clear":{"post":{"summary":"Admin Cache Clear","operationId":"admin_cache_clear_admin_cache_clear_post","parameters":[{"name":"X-Admin-Token","in":"header","required":false,"schema":{"anyOf":[{"type":"string"},{"type":"null"}],"title":"X-Admin-Token"}}],"responses":{"200":{"description":"Successful Response","content":{"application/json":{"schema":{}}}},"422":{"description":"Validation Error","content":{"application/json":{"schema":{"$ref":"#/components/schemas/HTTPValidationError"}}}}}}}},"components":{"schemas":{"BatchRequest":{"properties":{"pairs":{"items":{"$ref":"#/components/schemas/PairRequest"},"type":"array","maxItems":64,"minItems":1,"title":"Pairs"}},"additionalProperties":false,"type":"object","required":["pairs"],"title":"BatchRequest"},"BatchResponse":{"properties":{"results":{"items":{"$ref":"#/components/schemas/Prediction"},"type":"array","title":"Results"},"count":{"type":"integer","title":"Count"},"request_id":{"type":"string","title":"Request Id"},"latency_ms":{"type":"number","title":"Latency Ms"}},"additionalProperties":false,"type":"object","required":["results","count","request_id","latency_ms"],"title":"BatchResponse"},"HTTPValidationError":{"properties":{"detail":{"items":{"$ref":"#/components/schemas/ValidationError"},"type":"array","title":"Detail"}},"type":"object","title":"HTTPValidationError"},"Health":{"properties":{"status":{"type":"string","enum":["ok","degraded"],"title":"Status"},"service_version":{"type":"string","title":"Service Version"},"model_version":{"type":"string","title":"Model Version"},"primary_loaded":{"type":"boolean","title":"Primary Loaded"},"primary_enabled":{"type":"boolean","title":"Primary Enabled"},"redis":{"type":"boolean","title":"Redis"},"labels":{"items":{"type":"string"},"type":"array","title":"Labels"}},"additionalProperties":false,"type":"object","required":["status","service_version","model_version","primary_loaded","primary_enabled","redis","labels"],"title":"Health"},"ModelState":{"properties":{"primary_enabled":{"type":"boolean","title":"Primary Enabled"},"primary_loaded":{"type":"boolean","title":"Primary Loaded"},"primary_model":{"anyOf":[{"type":"string"},{"type":"null"}],"title":"Primary Model"},"fallback_loaded":{"type":"boolean","title":"Fallback Loaded"},"fallback_model":{"anyOf":[{"type":"string"},{"type":"null"}],"title":"Fallback Model"},"breakers":{"additionalProperties":{"additionalProperties":true,"type":"object"},"type":"object","title":"Breakers"},"cache_backend":{"type":"string","title":"Cache Backend"}},"additionalProperties":false,"type":"object","required":["primary_enabled","primary_loaded","primary_model","fallback_loaded","fallback_model","breakers","cache_backend"],"title":"ModelState"},"ModelToggle":{"properties":{"primary_enabled":{"type":"boolean","title":"Primary Enabled"}},"additionalProperties":false,"type":"object","required":["primary_enabled"],"title":"ModelToggle"},"PairRequest":{"properties":{"text1":{"type":"string","maxLength":512,"minLength":1,"title":"Text1","description":"Premise phrase."},"text2":{"type":"string","maxLength":512,"minLength":1,"title":"Text2","description":"Hypothesis phrase."},"text1_lang":{"anyOf":[{"type":"string","maxLength":8},{"type":"null"}],"title":"Text1 Lang"},"text2_lang":{"anyOf":[{"type":"string","maxLength":8},{"type":"null"}],"title":"Text2 Lang"}},"additionalProperties":false,"type":"object","required":["text1","text2"],"title":"PairRequest"},"PairResponse":{"properties":{"forward":{"$ref":"#/components/schemas/PairSide"},"reverse":{"$ref":"#/components/schemas/PairSide"},"consistent":{"type":"boolean","title":"Consistent"},"decoding":{"type":"string","enum":["none","reversible_only","symmetric_neg"],"title":"Decoding"},"model":{"type":"string","title":"Model"},"model_version":{"type":"string","title":"Model Version"},"model_tier":{"type":"string","enum":["primary","fallback","heuristic"],"title":"Model Tier"},"cached":{"type":"boolean","title":"Cached"},"degraded":{"type":"boolean","title":"Degraded"},"latency_ms":{"type":"number","title":"Latency Ms"},"request_id":{"type":"string","title":"Request Id"}},"additionalProperties":false,"type":"object","required":["forward","reverse","consistent","decoding","model","model_version","model_tier","cached","degraded","latency_ms","request_id"],"title":"PairResponse"},"PairSide":{"properties":{"label":{"type":"string","enum":["EQUIVALENCE","FORWARD_ENTAILMENT","BACKWARD_ENTAILMENT","NEGATIVE_OTHER"],"title":"Label"},"confidence":{"type":"number","title":"Confidence"},"probs":{"$ref":"#/components/schemas/Probabilities"}},"additionalProperties":false,"type":"object","required":["label","confidence","probs"],"title":"PairSide"},"Prediction":{"properties":{"label":{"type":"string","enum":["EQUIVALENCE","FORWARD_ENTAILMENT","BACKWARD_ENTAILMENT","NEGATIVE_OTHER"],"title":"Label"},"confidence":{"type":"number","title":"Confidence"},"probs":{"$ref":"#/components/schemas/Probabilities"},"model":{"type":"string","title":"Model"},"model_version":{"type":"string","title":"Model Version"},"model_tier":{"type":"string","enum":["primary","fallback","heuristic"],"title":"Model Tier"},"cached":{"type":"boolean","title":"Cached","default":false},"degraded":{"type":"boolean","title":"Degraded","default":false},"latency_ms":{"type":"number","title":"Latency Ms"},"request_id":{"type":"string","title":"Request Id"}},"additionalProperties":false,"type":"object","required":["label","confidence","probs","model","model_version","model_tier","latency_ms","request_id"],"title":"Prediction"},"Probabilities":{"properties":{"EQUIVALENCE":{"type":"number","title":"Equivalence"},"FORWARD_ENTAILMENT":{"type":"number","title":"Forward Entailment"},"BACKWARD_ENTAILMENT":{"type":"number","title":"Backward Entailment"},"NEGATIVE_OTHER":{"type":"number","title":"Negative Other"}},"additionalProperties":false,"type":"object","required":["EQUIVALENCE","FORWARD_ENTAILMENT","BACKWARD_ENTAILMENT","NEGATIVE_OTHER"],"title":"Probabilities"},"ValidationError":{"properties":{"loc":{"items":{"anyOf":[{"type":"string"},{"type":"integer"}]},"type":"array","title":"Location"},"msg":{"type":"string","title":"Message"},"type":{"type":"string","title":"Error Type"},"input":{"title":"Input"},"ctx":{"type":"object","title":"Context"}},"type":"object","required":["loc","msg","type"],"title":"ValidationError"}}}}
+HTTP_STATUS:200
+
+PATH /docs
+
+    <!DOCTYPE html>
+    <html>
+    <head>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link type="text/css" rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swagger-ui-dist@5/swagger-ui.css">
+    <link rel="shortcut icon" href="https://fastapi.tiangolo.com/img/favicon.png">
+    <title>PairSense Grounding API - Swagger UI</title>
+    </head>
+    <body>
+    <div id="swagger-ui">
+    </div>
+    <script src="https://cdn.jsdelivr.net/npm/swagger-ui-dist@5/swagger-ui-bundle.js"></script>
+    <!-- `SwaggerUIBundle` is now available on the page -->
+    <script>
+    const ui = SwaggerUIBundle({
+        url: '/openapi.json',
+    "dom_id": "#swagger-ui",
+"layout": "BaseLayout",
+"deepLinking": true,
+"showExtensions": true,
+"showCommonExtensions": true,
+oauth2RedirectUrl: window.location.origin + '/docs/oauth2-redirect',
+    presets: [
+        SwaggerUIBundle.presets.apis,
+        SwaggerUIBundle.SwaggerUIStandalonePreset
+        ],
+    })
+    </script>
+    </body>
+    </html>
+    
+HTTP_STATUS:200
+
+PATH /v1/nli (demo key)
+{"label":"EQUIVALENCE","confidence":0.5947135914781387,"probs":{"EQUIVALENCE":0.5947135914781387,"FORWARD_ENTAILMENT":0.12235779443137101,"BACKWARD_ENTAILMENT":0.1463259349980963,"NEGATIVE_OTHER":0.13660267909239404},"model":"tfidf-directional@tfidf_directional","model_version":"track1-cons-l1.0-2026-12","model_tier":"primary","cached":false,"degraded":false,"latency_ms":12.41,"request_id":"da25f60314864314a6f7de74998fb2ea"}
+HTTP_STATUS:200
+
+PATH /v1/pairs (demo key)
+{"forward":{"label":"EQUIVALENCE","confidence":0.5835999959334558,"probs":{"EQUIVALENCE":0.5835999959334558,"FORWARD_ENTAILMENT":0.11839095157962953,"BACKWARD_ENTAILMENT":0.15096256985665416,"NEGATIVE_OTHER":0.14704648263026063}},"reverse":{"label":"EQUIVALENCE","confidence":0.5835999959334558,"probs":{"EQUIVALENCE":0.5835999959334558,"FORWARD_ENTAILMENT":0.15096256985665416,"BACKWARD_ENTAILMENT":0.11839095157962953,"NEGATIVE_OTHER":0.14704648263026063}},"consistent":true,"decoding":"reversible_only","model":"tfidf-directional@tfidf_directional","model_version":"track1-cons-l1.0-2026-12","model_tier":"primary","cached":false,"degraded":false,"latency_ms":12.18,"request_id":"f837aa7a25514ade90b31a16cccc8ec6"}
+HTTP_STATUS:200
+
+PATH /v1/nli:batch (demo key)
+{"results":[{"label":"EQUIVALENCE","confidence":0.5947135914781387,"probs":{"EQUIVALENCE":0.5947135914781387,"FORWARD_ENTAILMENT":0.12235779443137101,"BACKWARD_ENTAILMENT":0.1463259349980963,"NEGATIVE_OTHER":0.13660267909239404},"model":"tfidf-directional@tfidf_directional","model_version":"track1-cons-l1.0-2026-12","model_tier":"primary","cached":false,"degraded":false,"latency_ms":11.98,"request_id":"c0071e4a4a6646579a678f6403f31615"},{"label":"EQUIVALENCE","confidence":0.7949947095797681,"probs":{"EQUIVALENCE":0.7949947095797681,"FORWARD_ENTAILMENT":0.02564370955007104,"BACKWARD_ENTAILMENT":0.05660391823778084,"NEGATIVE_OTHER":0.1227576626323799},"model":"tfidf-directional@tfidf_directional","model_version":"track1-cons-l1.0-2026-12","model_tier":"primary","cached":false,"degraded":false,"latency_ms":12.02,"request_id":"c0071e4a4a6646579a678f6403f31615"}],"count":2,"request_id":"c0071e4a4a6646579a678f6403f31615","latency_ms":12.03}
+HTTP_STATUS:200
+
+PATH /v1/nli (no key)
+{"detail":"missing X-API-Key"}
+HTTP_STATUS:401
+
+PATH /v1/nli (invalid key)
+{"detail":"invalid API key"}
+HTTP_STATUS:403
+

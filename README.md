@@ -24,42 +24,74 @@ raw `/v1/nli` scores 0.6253 / 0.8809 / 0.6715, while `/v1/pairs` with
   `MODEL_DEVICE=cuda`. Its model ladder is **DeBERTa -> TF-IDF -> heuristic**
   (three tiers).
 
-> **Honest scope.** No Docker installation or cloud credentials were available
-> in the development environment, so the cloud steps are provided but were
-> **not executed here**. The API, load tests and failure drill were run locally
-> on a 4-core laptop—not against a cloud VM; the headline capacity number is
-> therefore a conservative lower bound. GPU latency/throughput and cloud bills
-> are **modelled**, not measured. `docs/DESIGN.md` §12 lists every claim as
-> measured, modelled or design target. To complete the cloud/live-demo
-> deliverable, run `deploy/vm/bootstrap.sh` on a VM with a public DNS name; see
-> `deploy/vm/README.md`.
+> **Honest scope.** The bonus service was deployed on a free **2-core GitHub
+> Codespace** and exercised through a public Cloudflare Quick Tunnel by an
+> external GitHub Actions Locust runner. The cloud staircase and fallback drill
+> are **measured**; the original 4-core laptop results are retained as separate
+> local evidence. The GPU profile is still absent and its latency, throughput and
+> bill are **modelled**, not measured. The live URL is temporary and free; it
+> has no production SLA. `docs/DESIGN.md` §12 lists every claim as measured,
+> modelled or design target.
 
 ## Deliverables
 
 | File | What it is |
 |---|---|
-| [`docs/PairSense_Bonus_Package.pdf`](docs/PairSense_Bonus_Package.pdf) | Full submission: cover + design + business plan + costs + runbook (22 pages) |
-| [`docs/DESIGN.pdf`](docs/DESIGN.pdf) | System design, architecture, resilience, load test, failure drill, cost model (12 pages) |
+| [`docs/PairSense_Bonus_Package.pdf`](docs/PairSense_Bonus_Package.pdf) | Full submission: cover + design + business plan + costs + runbook (27 pages) |
+| [`docs/DESIGN.pdf`](docs/DESIGN.pdf) | System design, architecture, resilience, load test, failure drill, cost model (15 pages) |
 | [`docs/BUSINESS_PLAN.pdf`](docs/BUSINESS_PLAN.pdf) | Two-page startup business plan |
 | [`docs/architecture.png`](docs/architecture.png) | Architecture diagram (SVG source alongside) |
 | [`docs/COSTS.md`](docs/COSTS.md) | Generated cost model and unit economics |
 | [`docs/RUNBOOK.md`](docs/RUNBOOK.md) | Deploy, verify, scale, failure drill, incident, teardown |
 | [`evidence/`](evidence/) | Raw Locust CSVs, summaries, Prometheus deltas, dashboards |
 
-## Headline results (measured locally)
+## Headline results (measured)
 
 | Test | Result |
 |---|---|
-| 60 s no-cache staircase, 25 → 300 users | **Max sustained 200 users · 298.3 req/s · p95 420 ms · 0.00 % errors** |
-| 90 s confirmation, 100 users | 207 req/s · p95 110 ms · p99 170 ms · 0 failures · 18,385 requests |
-| Hot-cache staircase | 331 req/s at 200 users · p95 310 ms · 0 % errors (~+11 % throughput) |
-| Failure drill, primary model OFF | 21,173 pairs served by the heuristic tier · 0 primary predictions · 0 errors |
+| Local 60 s no-cache staircase, 25 → 300 users | **Max sustained 200 users · 298.3 req/s · p95 420 ms · 0.00 % errors** |
+| Local 90 s confirmation, 100 users | 207 req/s · p95 110 ms · p99 170 ms · 0 failures · 18,385 requests |
+| Local hot-cache staircase | 331 req/s at 200 users · p95 310 ms · 0 % errors (~+11 % throughput) |
+| **Cloud external staircase, 5 → 500 users** | **Max sustained 300 users · 406.7 req/s · p95 470 ms · 0.07 % errors** |
+| **Cloud fallback drill, 25 → 300 users** | **106,971 pairs served by heuristic · 0 primary predictions · 0 errors · p95 320 ms at 300 users** |
+| Local failure drill, primary model OFF | 21,173 pairs served by the heuristic tier · 0 primary predictions · 0 errors |
 
 Harness: Locust 2.48, 60/20/15/5 mix of `/v1/nli`, `/v1/pairs`, `/v1/nli:batch`,
 `/readyz`, on an i7-6700HQ (4 cores / 8 threads, 16 GB, no CUDA). The load
 generator shares the same 4 cores as the service, so a dedicated cloud VM should
 do better. At 250 users p95 is 560 ms (SLO missed); at 300 users p95 is 690 ms
 with 0.62 % errors.
+
+## Live cloud demo (measured, temporary)
+
+| | |
+|---|---|
+| **Public HTTPS base URL** | **https://recent-entry-jenny-maintenance.trycloudflare.com** |
+| Source repository | https://github.com/shihab1zx/pairsense-grounding-api |
+| Direct Codespaces URL | https://pairsense-demo-7v5vvvw6qj6rfw6vr-8000.app.github.dev |
+| Host | GitHub Codespaces, West Europe, **2 vCPU / 8 GB RAM / 32 GB** |
+| Runtime | Python 3.12-slim Docker image; TF-IDF primary -> heuristic fallback; no Redis; cache off |
+| Demo API key | `pairsense-demo-2026` (public, demo-only; revoked when the demo is deleted) |
+| Interactive docs | https://recent-entry-jenny-maintenance.trycloudflare.com/docs |
+| Uptime scope | Free Quick Tunnel, no SLA; URL changes if the tunnel or workspace restarts |
+
+```bash
+curl -s https://recent-entry-jenny-maintenance.trycloudflare.com/v1/nli \
+  -H 'X-API-Key: pairsense-demo-2026' \
+  -H 'content-type: application/json' \
+  -d '{"text1":"a man is playing a guitar",
+       "text2":"a man is playing an instrument"}'
+```
+
+The cloud URL is deliberately temporary and uses free infrastructure: GitHub
+Codespaces consumes the personal core-hour quota and the Cloudflare Quick Tunnel
+and public-repository Actions run cost $0. No card, subscription or paid upgrade
+was used. The measured cloud capacity is **300 concurrent users, 406.7 req/s,
+p95 470 ms, 0.07 % errors**; the raw CSVs and dashboard are in
+`evidence/loadtest/cloud_capacity/` and the full stage table is in
+`docs/DESIGN.md` §8.5. Rendered graphs: [cloud capacity](evidence/loadtest/cloud_capacity/cloud_capacity_dashboard.png)
+and [cloud fallback drill](evidence/loadtest/cloud_failure/cloud_failure_dashboard.png).
+Teardown is `gh codespace stop/delete`; see `docs/RUNBOOK.md` §6.
 
 ## Quickstart
 
@@ -140,8 +172,10 @@ python scripts/demo.py --base-url https://$DOMAIN \
 
 It calls `/v1/nli`, `/v1/pairs` and `/v1/nli:batch`, disables the primary tier,
 shows a `degraded=true` response from the fallback, re-enables the primary and
-prints the tier counters. For the full load-test failure drill see
-`docs/RUNBOOK.md` §4.
+prints the tier counters. The operator run against the live cloud demo is saved
+in `evidence/cloud/live_demo.txt`; the public demo key can call the inference
+endpoints, while the kill-switch token remains private. For the full load-test
+failure drill see `docs/RUNBOOK.md` §4.
 
 ## Docker / cloud
 
@@ -158,6 +192,11 @@ docker compose up --build     # api + redis + prometheus + grafana
 - **Kubernetes (production path):** `deploy/k8s/` has namespace/config, a
   2–8 replica deployment with zone spread, HPA, ingress, NetworkPolicy,
   ServiceMonitor and an optional GPU patch.
+- **Free Codespaces live demo (measured):** `deploy/codespaces/README.md` is the
+  exact 2-core path used for the public HTTPS run. It uses the CPU Docker image,
+  a free Cloudflare Quick Tunnel, and the repository's `Cloud load test`
+  workflow for external Locust evidence. It is a temporary demo, not a
+  production host.
 - **Real DeBERTa:** copy the checkpoint to `models/deberta_cons_l1.0/`, set
   `PRIMARY_KIND=deberta`, `FALLBACK_KIND=tfidf`, then re-run
   `deploy/vm/bootstrap.sh`. It builds `Dockerfile.gpu` automatically.
@@ -173,10 +212,11 @@ Model ladder: the default configuration is TF-IDF -> heuristic; the GPU configur
 independent circuit breaker per tier, a bounded admission queue (`503` +
 `Retry-After` instead of unbounded latency), and an admin kill switch. The
 failure drill disables the primary, asserts every response is served by the
-heuristic, and shows **zero** primary predictions and zero failed requests while
-staying inside the p95 SLO at 100 users. The admin toggle is process-local; the
-two-replica Compose demo either scales to one replica for the drill or toggles
-each container (see `docs/RUNBOOK.md` §4).
+heuristic, and shows **zero** primary predictions and zero failed requests. The
+cloud drill served 106,971 fallback pairs at 300 users, p95 320 ms and 0.00 %
+errors. The admin toggle is process-local; the two-replica Compose demo either
+scales to one replica for the drill or toggles each container (see
+`docs/RUNBOOK.md` §4).
 
 ## Load test
 
@@ -189,6 +229,21 @@ python loadtest/analyze_results.py --prefix capacity_nocache --p95-ms 500
 
 Raw CSVs and the summary land in `evidence/loadtest/`. `analyze_results.py`
 writes the dashboard PNG and `*_summary.csv/json`.
+
+The deployed cloud run used the manual **Cloud load test** workflow (`.github/workflows/loadtest-cloud.yml`) from a GitHub-hosted runner, with the API key and admin token stored as repository secrets:
+
+```bash
+gh workflow run loadtest-cloud.yml \
+  -R shihab1zx/pairsense-grounding-api \
+  -f mode=capacity -f host=https://recent-entry-jenny-maintenance.trycloudflare.com \
+  -f users='5 10 20 30 50 75 100 150 200 250 300 350 400 450 500' \
+  -f duration=45 -f tag=cloud
+```
+
+The workflow uploads the untouched Locust CSVs, summary, and dashboard as an
+artifact. `mode=failure` disables the primary, asserts every response is from the
+fallback, checks that the primary-tier metric did not move, and restores the
+primary in an `always()` recovery step.
 
 ## Tests
 
@@ -222,9 +277,10 @@ suite from 24 to 26 tests.
 
 ```
 src/pairsense/          FastAPI app, batching, cache, model ladder, metrics
-.github/workflows/      CI: pytest on 3.10/3.12 + Docker image smoke test
+.github/workflows/      CI: pytest on 3.11/3.12 + Docker smoke; manual cloud Locust
 deploy/vm/              cloud-init, bootstrap, Caddy, production env template
 deploy/k8s/             namespace, deployment, HPA, ingress, NetworkPolicy, GPU patch
+deploy/codespaces/      free 2-core demo: Docker run, tunnel, verification, teardown
 monitoring/             Prometheus rules, Grafana dashboard provisioning
 loadtest/               Locust file, stage runner (PS1/sh), result analyzer
 scripts/                cost model, architecture diagram, doc builder, demo, export
@@ -245,11 +301,15 @@ python scripts/build_docs.py          # Markdown -> HTML -> PDF via headless Chr
 
 ## Limitations
 
-1. The cloud deployment was reviewed but not executed here (no Docker or cloud credentials). The load-test evidence is from the local service, not the cloud VM.
-2. The DeBERTa checkpoint is absent (`ZIP_INCLUDE_WEIGHTS=false`); the local
-   primary is a faithfully reproduced TF-IDF model. GPU numbers are estimates.
-3. Load generator and service share one laptop; re-run on separated hosts before
-   quoting capacity commercially.
+1. The live cloud demo is a free 2-core GitHub Codespace behind a free Cloudflare
+   Quick Tunnel, not a production host. The tunnel has no SLA and its URL changes
+   on restart; GitHub's direct port proxy is rate-limited. The measured cloud
+   ceiling is 300 external users; 350 users already misses the p95 target.
+2. The DeBERTa checkpoint is absent (`ZIP_INCLUDE_WEIGHTS=false`); the local and
+   cloud primaries are the reproduced TF-IDF model. GPU numbers are estimates.
+3. The local capacity run shared one laptop between Locust and the service; the
+   cloud run used a separate GitHub Actions runner. Re-measure on the target
+   production topology before quoting commercial capacity.
 4. Compose uses a single Redis node; the Kubernetes path assumes managed,
    multi-AZ Redis for production.
 5. No formal privacy review — add per-tenant retention and a DPA before handling

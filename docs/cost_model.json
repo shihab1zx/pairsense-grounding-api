@@ -8,6 +8,17 @@
     "gpu_rps_per_a10g": 300.0,
     "demo_hours": 4.0
   },
+  "free_cloud_demo": {
+    "provider": "GitHub Codespaces basicLinux32gb",
+    "cores": 2,
+    "ram_gb": 8,
+    "storage_gb": 32,
+    "free_core_hours_per_month": 120,
+    "within_free_quota": true,
+    "measured_cost_usd": 0.0,
+    "ingress": "Cloudflare Quick Tunnel (free, ephemeral, no SLA)",
+    "load_generator": "GitHub Actions public runner (free)"
+  },
   "scenarios": [
     {
       "key": "demo",

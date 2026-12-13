@@ -1,0 +1,1 @@
+{"primary_enabled":true,"primary_loaded":true,"primary_model":"tfidf-directional@tfidf_directional","fallback_loaded":true,"fallback_model":"lexical-containment-rules@1","breakers":{"tfidf":{"state":"closed","failures":0,"cool_remaining_s":0.0},"heuristic":{"state":"closed","failures":0,"cool_remaining_s":0.0}},"cache_backend":"none"}

@@ -151,7 +151,7 @@ curl -s localhost:8000/metrics | grep -E 'request_duration|model_tier|circuit_op
 | `/healthz` | `status: ok` | restart pod, check logs |
 | `/readyz` | `200`, no `X-Model-Degraded` | if degraded, check primary artifact and `/admin/state` |
 | p95 `request_duration` | ≤ 0.5 s | check queue depth, CPU, batch size |
-| `model_tier_total{primary}` share | > 90 % | inspect breaker and primary logs |
+| `model_tier_total{tier="tfidf"}` share (default profile) | > 90 % | inspect breaker and primary logs |
 | `circuit_open` | all 0 | see §5 breaker recovery |
 | `queue_depth` | < 128 | scale out or shed load |
 
@@ -207,14 +207,26 @@ The service is stateless; scale horizontally. Keep one GPU pod per A10G.
 
 ### 4.1 One-command live demo (including the kill switch)
 
-Against the deployed URL, with the production API key and admin token:
+The current free demo is at
+`https://recent-entry-jenny-maintenance.trycloudflare.com` (direct Codespaces
+fallback: `https://pairsense-demo-7v5vvvw6qj6rfw6vr-8000.app.github.dev`). The
+public inference key is `pairsense-demo-2026`; the admin token is private. For
+the full demo, with the operator's admin token:
 
 ```bash
-# Use one key from .env.prod's comma-separated API_KEYS.
-export API_KEY="<one key from API_KEYS>"
-export ADMIN_TOKEN="<ADMIN_TOKEN from .env.prod>"
-python scripts/demo.py --base-url https://$DOMAIN \
+export BASE_URL="https://recent-entry-jenny-maintenance.trycloudflare.com"
+export API_KEY="pairsense-demo-2026"   # public demo key, inference only
+export ADMIN_TOKEN="<private ADMIN_TOKEN>"
+python scripts/demo.py --base-url "$BASE_URL" \
   --api-key "$API_KEY" --admin-token "$ADMIN_TOKEN"
+```
+
+A public caller can use the same key for the inference endpoints:
+
+```bash
+curl -s "$BASE_URL/v1/nli" \
+  -H "X-API-Key: $API_KEY" -H 'content-type: application/json' \
+  -d '{"text1":"a man is playing a guitar","text2":"a man is playing an instrument"}'
 ```
 
 It calls `/v1/nli`, `/v1/pairs` and `/v1/nli:batch`, disables the primary tier,
@@ -260,17 +272,25 @@ The workflow disables the primary, checks a degraded response, runs Locust with
 `EXPECT_FALLBACK=1`, asserts that the primary metric did not move and that the
 heuristic metric did, and restores the primary in an `always()` recovery step.
 
+Measured cloud drill (`49054281653`): 25/50/100/200/300 users, 45 s each,
+**106,971 fallback pairs, 0 primary predictions, 0 failed requests**, and at
+300 users **467.5 req/s, p95 320 ms, p99 410 ms**. The workflow recorded
+`tfidf` delta 0, `heuristic` delta +106,971, `x-model-degraded: 1`, and restored
+the primary. Raw CSVs are in `evidence/loadtest/cloud_failure/`; the counter
+excerpt is `evidence/cloud/failure_verification.txt`.
+
 The Compose production overlay runs two API replicas, and `/admin/model` is
-process-local. For a public drill, either scale the API to one replica before
-the test:
+process-local. The cloud drill used one container, so the toggle reached the
+whole live service. For a multi-replica public drill, either scale the API to
+one replica before the test:
 
 ```bash
 docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d --scale api=1
 ```
 
 or repeat the toggle inside every container returned by
-`docker compose ps -q api`. The measured drill in this section uses the
-single-process local service.
+`docker compose ps -q api`. The local drill above uses the single-process local
+service; the cloud drill uses the single live container.
 
 ---
 

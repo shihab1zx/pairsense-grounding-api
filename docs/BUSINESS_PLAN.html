@@ -47,7 +47,8 @@ fast, cheap API that tells you whether one phrase actually supports another, and
 stays consistent when you reverse the order.</p>
 <p><strong>Stage:</strong> pre-seed · <strong>Team:</strong> 3 (2 ML, 1 backend) · <strong>Traction:</strong> SemEval-2027
 Track 1 system (<code>cons_l1.0</code>, research dev weighted F1 <strong>0.822</strong>; default CPU
-model <strong>0.629</strong> on <code>/v1/pairs</code>), plus a serving stack, failure drill and cost model.</p>
+model <strong>0.629</strong> on <code>/v1/pairs</code>), plus a serving stack, a measured free public
+cloud demo, a failure drill and a cost model.</p>
 <h2>1. Problem</h2>
 <p>Every RAG pipeline, agent and observability product asks the same question:
 <em>does this sentence support that claim?</em> Teams answer it badly today:</p>
@@ -70,7 +71,10 @@ enforcing the reversal algebra: <code>FORWARD</code> ↔ <code>BACKWARD</code>, 
 <code>latency_ms</code> and a request id, so callers can route on quality and cost.</p>
 <p>The service degrades instead of failing: the GPU configuration runs DeBERTa -&gt;
 TF-IDF -&gt; lexical heuristic; the default configuration runs TF-IDF -&gt; heuristic.
-Every claim check returns an answer, and the caller sees which rung produced it.</p>
+Every claim check returns an answer, and the caller sees which rung produced it.
+A free public cloud demo runs the default ladder on a 2-core GitHub Codespace
+behind a Cloudflare Quick Tunnel; an external Locust runner measured <strong>300
+concurrent users at 406.7 req/s, p95 470 ms and 0.07 % errors</strong>.</p>
 <h2>3. Market and model</h2>
 <p><strong>Beachhead:</strong> teams running 10M–1B monthly model calls — developer tools,
 support, enterprise search, and AI-observability vendors that need a

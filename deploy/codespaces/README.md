@@ -6,6 +6,24 @@ forwarded-port URL) provides HTTPS. It needs **no cloud account, card, or paid
 plan**; it consumes the personal Codespaces quota (120 core-hours/month for a
 free account at the time of writing).
 
+## Current measured deployment (2026-12-13)
+
+| | |
+|---|---|
+| Public HTTPS URL | **https://recent-entry-jenny-maintenance.trycloudflare.com** |
+| Direct Codespaces fallback | https://pairsense-demo-7v5vvvw6qj6rfw6vr-8000.app.github.dev |
+| Workspace | `pairsense-demo-7v5vvvw6qj6rfw6vr`, `basicLinux32gb`, West Europe |
+| Public demo key | `pairsense-demo-2026` (inference only; public, demo-only) |
+| Image/runtime | `pairsense/api:cloud`, Python 3.12-slim, TF-IDF -> heuristic, cache off |
+| External capacity | **300 users max sustained, 406.7 req/s, p95 470 ms, 0.07 % errors** |
+| External fallback drill | **300 users, 467.5 req/s, p95 320 ms, 0 errors, 106,971 heuristic pairs** |
+| Raw evidence | `evidence/loadtest/cloud_capacity/`, `evidence/loadtest/cloud_failure/`, `evidence/cloud/` |
+
+The public key is deliberately not the admin token: callers can run inference,
+but only the operator can use the kill switch. The direct Codespaces URL is a
+fallback with a lower edge rate limit; the Cloudflare URL is the measured public
+edge. Both disappear when the workspace/tunnel is deleted.
+
 > **Scope:** this is a temporary demo, not the production topology. The
 > Codespace is a development machine, the Quick Tunnel URL changes when the
 > tunnel restarts, and neither has an uptime SLA. Use `deploy/vm/` or
@@ -49,7 +67,12 @@ ENABLE_DOCS=true
 ACCESS_LOG=false
 METRICS_TOKEN=
 PORT=8000
+GIT_SHA=5db8d8f
 ```
+
+For the current public demo, `API_KEYS` contains the operator's private key plus
+the public demo key `pairsense-demo-2026`; keep only the public one in any
+shared instructions.
 
 ```bash
 NAME=$(gh codespace list --json name -q '.[] | select(.name|startswith("pairsense-demo")) | .name' | head -1)

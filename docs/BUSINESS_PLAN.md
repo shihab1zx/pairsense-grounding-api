@@ -6,7 +6,8 @@ stays consistent when you reverse the order.
 
 **Stage:** pre-seed · **Team:** 3 (2 ML, 1 backend) · **Traction:** SemEval-2027
 Track 1 system (`cons_l1.0`, research dev weighted F1 **0.822**; default CPU
-model **0.629** on `/v1/pairs`), plus a serving stack, failure drill and cost model.
+model **0.629** on `/v1/pairs`), plus a serving stack, a measured free public
+cloud demo, a failure drill and a cost model.
 
 ## 1. Problem
 
@@ -35,6 +36,9 @@ enforcing the reversal algebra: `FORWARD` ↔ `BACKWARD`, `EQUIVALENCE` fixed,
 The service degrades instead of failing: the GPU configuration runs DeBERTa ->
 TF-IDF -> lexical heuristic; the default configuration runs TF-IDF -> heuristic.
 Every claim check returns an answer, and the caller sees which rung produced it.
+A free public cloud demo runs the default ladder on a 2-core GitHub Codespace
+behind a Cloudflare Quick Tunnel; an external Locust runner measured **300
+concurrent users at 406.7 req/s, p95 470 ms and 0.07 % errors**.
 
 ## 3. Market and model
 
