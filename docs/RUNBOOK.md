@@ -78,6 +78,12 @@ GPU configuration:
    `tfidf` and `heuristic`; if the primary failed, it reports the load error and
    `primary_loaded=false`.
 
+The latest research selection, `ens_nli_llm`, is not a serving profile in this
+package. The supplied results archive contains no model weights, and the API
+does not load the Qwen + DeBERTa ensemble. Export and package its weights, add
+and validate an inference profile, then repeat capacity and fallback tests
+before claiming that the public service runs the latest research model.
+
 ### 1.4 GitHub Codespaces (free demo used for the measured cloud run)
 
 The bonus demo was deployed on a **2-core / 8 GB GitHub Codespace** in West
@@ -207,14 +213,17 @@ The service is stateless; scale horizontally. Keep one GPU pod per A10G.
 
 ### 4.1 One-command live demo (including the kill switch)
 
-The current free demo is at
-`https://recent-entry-jenny-maintenance.trycloudflare.com` (direct Codespaces
-fallback: `https://pairsense-demo-7v5vvvw6qj6rfw6vr-8000.app.github.dev`). The
-public inference key is `pairsense-demo-2026`; the admin token is private. For
-the full demo, with the operator's admin token:
+The latest issued free demo URL is
+`https://statistics-technical-refinance-pcs.trycloudflare.com` (health, docs
+and OpenAPI returned HTTP 200 on 2026-12-13). Quick Tunnel URLs are temporary;
+after restarting the tunnel, read the new hostname from `~/cloudflared.log` and
+replace `BASE_URL` below. The direct Codespaces fallback is
+`https://pairsense-demo-7v5vvvw6qj6rfw6vr-8000.app.github.dev`. The public
+inference key is `pairsense-demo-2026`; the admin token is private. For the full
+demo, with the operator's admin token:
 
 ```bash
-export BASE_URL="https://recent-entry-jenny-maintenance.trycloudflare.com"
+export BASE_URL="https://statistics-technical-refinance-pcs.trycloudflare.com"
 export API_KEY="pairsense-demo-2026"   # public demo key, inference only
 export ADMIN_TOKEN="<private ADMIN_TOKEN>"
 python scripts/demo.py --base-url "$BASE_URL" \

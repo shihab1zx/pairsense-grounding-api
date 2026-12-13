@@ -49,9 +49,9 @@ strong { color: #12253f; }
     <p><b>System design</b> &middot; architecture, resilience, load test, failure drill, cost model<br>
     <b>Business plan</b> &middot; product, market, pricing, milestones, ask<br>
     <b>Runbook</b> &middot; deploy, verify, rollback, teardown</p>
-    <p>Model: DeBERTa-v3-base <code>cons_l1.0</code> with <code>reversible_only</code> decoding
-    &middot; research dev weighted F1 <b>0.8219</b> &middot; SoftCons <b>0.9191</b><br>
-    Service: FastAPI + micro-batching + Redis/LRU + two-tier default / three-tier GPU fallback ladder</p>
+    <p>Latest research: <code>ens_nli_llm</code> &middot; dev weighted F1 <b>0.8740</b>
+    &middot; SoftCons <b>0.9170</b> &middot; weights not included in this package<br>
+    Deployed demo: TF-IDF &rarr; heuristic &middot; FastAPI + micro-batching + Redis/LRU + fallback ladder</p>
     <p style="margin-top:26pt">Bonus deployment package &middot; December 2026</p>
   </div>
 </div>
@@ -70,16 +70,20 @@ strong { color: #12253f; }
 <td><code>pairsense-api</code> 1.0.0</td>
 </tr>
 <tr>
-<td><strong>Model (research)</strong></td>
-<td>SemEval-2027 Track 1 <code>cons_l1.0</code> + <code>reversible_only</code> reversal decoding</td>
+<td><strong>Latest research model</strong></td>
+<td><code>ens_nli_llm</code>: NLI DeBERTa heads + Qwen2.5-1.5B LoRA · weighted F1 0.8740 on dev · <code>reversible_only</code></td>
+</tr>
+<tr>
+<td><strong>Latest model availability</strong></td>
+<td>Research result only; weights are not present in the supplied results archive and are not deployed here</td>
 </tr>
 <tr>
 <td><strong>Artifact (default)</strong></td>
 <td>TF-IDF primary, heuristic fallback</td>
 </tr>
 <tr>
-<td><strong>Artifact (GPU)</strong></td>
-<td>DeBERTa-v3-base primary, TF-IDF fallback, lexical last resort</td>
+<td><strong>Legacy GPU profile</strong></td>
+<td>DeBERTa-v3-base primary, TF-IDF fallback, lexical last resort; separate from the latest research ensemble</td>
 </tr>
 <tr>
 <td><strong>Deployment</strong></td>
@@ -87,7 +91,7 @@ strong { color: #12253f; }
 </tr>
 <tr>
 <td><strong>Live demo</strong></td>
-<td><code>https://recent-entry-jenny-maintenance.trycloudflare.com</code> (temporary free tunnel; see README)</td>
+<td><code>https://statistics-technical-refinance-pcs.trycloudflare.com</code> (HTTP 200 checked 2026-12-13; temporary free tunnel)</td>
 </tr>
 <tr>
 <td><strong>SLO</strong></td>
@@ -129,42 +133,66 @@ clearly labelled as <em>modelled</em> numbers, not measured ones.</p>
 The order carries meaning: "a man is playing a guitar" → "a man is playing an
 instrument" is a forward entailment, while the reverse pair is a backward
 entailment. <code>NEGATIVE_OTHER</code> has no official reverse.</p>
-<p>The team's best system is a DeBERTa-v3-base classifier trained with a
-consistency loss (<code>cons_l1.0</code>) and decoded with <code>reversible_only</code> test-time
-augmentation: probabilities for the three reversible labels are averaged with
-the swapped input, <code>NEGATIVE_OTHER</code> is left untouched. On the official dev split
-(660 instances, 277 reversible pairs, 5 seeds) the <strong>research checkpoint</strong>
-scores the following. The checkpoint is not distributed with this package; the
-TF-IDF and heuristic rows are reproduced here and are what the default
-configuration actually serves.</p>
+<p>The latest research selection is <code>ens_nli_llm</code>: the NLI-pretrained DeBERTa
+four-way and directional heads averaged with a Qwen2.5-1.5B LoRA member. Its
+official development metrics below use <code>reversible_only</code> decoding on 660 rows
+(277 reversible pairs). This result is from the supplied 2026-12-13 results
+archive; it is <strong>not the model currently deployed</strong>. The archive contains no
+model weights. The public service and all capacity/failure measurements still
+use the packaged TF-IDF -&gt; heuristic ladder.</p>
 <table>
 <thead>
 <tr>
-<th>System</th>
+<th>Research candidate</th>
+<th style="text-align: right;">Weighted F1</th>
+<th style="text-align: right;">SoftCons</th>
+<th style="text-align: right;">HardCons</th>
+<th style="text-align: right;">NEG F1</th>
+<th style="text-align: right;">Seeds</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong><code>ens_nli_llm</code> (primary)</strong></td>
+<td style="text-align: right;"><strong>0.8740</strong></td>
+<td style="text-align: right;">0.9170</td>
+<td style="text-align: right;"><strong>0.8917</strong></td>
+<td style="text-align: right;">0.6900</td>
+<td style="text-align: right;">3 LoRA member seeds</td>
+</tr>
+<tr>
+<td><code>ens_nli_llm7b</code></td>
+<td style="text-align: right;">0.8720</td>
+<td style="text-align: right;">0.9170</td>
+<td style="text-align: right;">0.8953</td>
+<td style="text-align: right;">0.6726</td>
+<td style="text-align: right;">1</td>
+</tr>
+<tr>
+<td><code>ens_nli_base</code></td>
+<td style="text-align: right;">0.8573</td>
+<td style="text-align: right;"><strong>0.9242</strong></td>
+<td style="text-align: right;">0.8773</td>
+<td style="text-align: right;"><strong>0.6906</strong></td>
+<td style="text-align: right;">5 per-head seeds</td>
+</tr>
+</tbody>
+</table>
+<p>The pre-registered paired bootstrap over dev pair groups favors <code>ens_nli_llm</code>
+over <code>ens_nli_base</code> by +0.0170 weighted F1 (95% CI [+0.0020, +0.0339],
+<code>P_better=0.989</code>). The 7B ensemble does not replace it: versus <code>ens_nli_llm</code>,
+the gain is -0.0019 (95% CI [-0.0134, +0.0099], <code>P_better=0.357</code>). Full
+summary: <code>evidence/research/latest_research_results.md</code>.</p>
+<table>
+<thead>
+<tr>
+<th>Actually packaged / served model</th>
 <th style="text-align: right;">Weighted F1</th>
 <th style="text-align: right;">SoftCons</th>
 <th style="text-align: right;">HardCons</th>
 </tr>
 </thead>
 <tbody>
-<tr>
-<td>DeBERTa-v3 <code>cons_l1.0</code>, none</td>
-<td style="text-align: right;">0.8212</td>
-<td style="text-align: right;">0.8838</td>
-<td style="text-align: right;">0.8339</td>
-</tr>
-<tr>
-<td><strong>DeBERTa-v3 <code>cons_l1.0</code>, reversible_only</strong></td>
-<td style="text-align: right;"><strong>0.8219</strong></td>
-<td style="text-align: right;"><strong>0.9191</strong></td>
-<td style="text-align: right;"><strong>0.8534</strong></td>
-</tr>
-<tr>
-<td>DeBERTa-v3 <code>cons_l1.0</code> ensemble, reversible_only</td>
-<td style="text-align: right;">0.8262</td>
-<td style="text-align: right;">0.9170</td>
-<td style="text-align: right;">0.8556</td>
-</tr>
 <tr>
 <td>TF-IDF directional, raw <code>/v1/nli</code> (reproduced)</td>
 <td style="text-align: right;">0.6253</td>
@@ -341,7 +369,7 @@ PodDisruptionBudget of two.</p>
 <tr>
 <td>Primary</td>
 <td>configured primary tier</td>
-<td>TF-IDF (default) or DeBERTa-v3-base <code>cons_l1.0</code> (GPU), warm, 1.5 s timeout</td>
+<td>TF-IDF (default) or legacy single DeBERTa-v3-base <code>cons_l1.0</code> (GPU), warm, 1.5 s timeout; neither is the latest Qwen + DeBERTa research ensemble</td>
 </tr>
 <tr>
 <td>Fallback</td>
@@ -476,44 +504,45 @@ available separately for cache drills.</p>
 toggle sent to each container (or the drill run with one replica); the measured
 drill in §9 uses a single process. A production deployment should back the
 switch with a shared feature flag so every replica observes it.</p>
-<h3>5.4 Degradation quality (measured)</h3>
+<h3>5.4 Research quality and deployed fallback quality (measured)</h3>
 <table>
 <thead>
 <tr>
-<th>Tier</th>
+<th>Model / tier</th>
 <th style="text-align: right;">Weighted F1</th>
 <th style="text-align: right;">SoftCons</th>
 <th style="text-align: right;">HardCons</th>
-<th>Relative cost</th>
+<th>Runtime status</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>DeBERTa <code>cons_l1.0</code> (research checkpoint)</td>
-<td style="text-align: right;">0.8219</td>
-<td style="text-align: right;">0.9191</td>
-<td style="text-align: right;">0.8534</td>
-<td>GPU</td>
+<td><code>ens_nli_llm</code> latest research result</td>
+<td style="text-align: right;">0.8740</td>
+<td style="text-align: right;">0.9170</td>
+<td style="text-align: right;">0.8917</td>
+<td>Not packaged or deployed; inference cost unmeasured</td>
 </tr>
 <tr>
 <td>TF-IDF, <code>/v1/pairs</code> (reproduced)</td>
 <td style="text-align: right;">0.6294</td>
 <td style="text-align: right;">0.9097</td>
 <td style="text-align: right;">0.6859</td>
-<td>CPU</td>
+<td>Packaged CPU primary</td>
 </tr>
 <tr>
 <td>Lexical heuristic (reproduced)</td>
 <td style="text-align: right;">0.3901</td>
 <td style="text-align: right;">0.3249</td>
 <td style="text-align: right;">0.2924</td>
-<td>free</td>
+<td>Packaged fallback</td>
 </tr>
 </tbody>
 </table>
-<p>The <strong>default configuration</strong> starts at the TF-IDF row and falls back to the
-heuristic row; the <strong>GPU configuration</strong> starts at DeBERTa and uses all three
-rows. The TF-IDF row is the default configuration's <code>/v1/pairs</code> score; raw <code>/v1/nli</code> is
+<p>The deployed default configuration starts at the TF-IDF row and falls back to
+the heuristic row. The separate legacy GPU profile starts at DeBERTa and uses
+all three packaged tiers; it is not <code>ens_nli_llm</code>. The TF-IDF row is the
+default configuration's <code>/v1/pairs</code> score; raw <code>/v1/nli</code> is
 0.6253 / 0.8809 / 0.6715. The ladder is intentionally graceful: availability is preserved at every rung,
 and the loss is a quality degradation the caller can see via <code>degraded</code> and
 <code>model_tier</code>. The <code>/readyz</code> endpoint returns <code>200</code> with <code>X-Model-Degraded: 1</code>
@@ -1079,8 +1108,14 @@ cost <strong>$0.00 within the personal quota</strong>; it is a validation path, 
 the AWS Stage A/B/C model. The launch stage breaks even at roughly 13 customers
 on the $49 Starter plan; the growth stage at roughly 4 customers on the $299
 Growth plan (or ~9 at a $150 blended ARPU; see the business plan). Guardrails:
-AWS Budgets at $20 actual / $10 forecast, a hard $50 cap, spot for GPUs, 15-day
-Prometheus retention, and a teardown checklist.</p>
+proposed AWS Budgets at $20 actual / $10 forecast, a $50 cap, spot for GPUs,
+15-day Prometheus retention, and a teardown checklist. The budget thresholds
+are recommendations in this design, not evidence that an AWS Budget was
+created; the measured demo used free GitHub Codespaces quota.</p>
+<p>The AWS GPU unit-cost figures assume the legacy single-DeBERTa profile. They do
+not include the latest <code>ens_nli_llm</code> Qwen + DeBERTa research ensemble. Its
+weights are unavailable in the supplied archive, so its service throughput and
+cost per 1,000 requests have not been measured or priced.</p>
 <hr />
 <h2>11. Security and operations</h2>
 <ul>
@@ -1119,6 +1154,10 @@ failure drill, scale, incident checklist, teardown.</p>
 <td><strong>measured</strong> on the official split</td>
 </tr>
 <tr>
+<td>Latest notebook research selection <code>ens_nli_llm</code>: 0.8740 weighted F1, 0.9170 SoftCons, 0.8917 HardCons</td>
+<td><strong>measured on dev only</strong>; weights absent from the archive and not in the service</td>
+</tr>
+<tr>
 <td>200 users, 298 req/s, p95 420 ms, 0 % errors</td>
 <td><strong>measured</strong> on a 4-core laptop shared with Locust</td>
 </tr>
@@ -1139,8 +1178,12 @@ failure drill, scale, incident checklist, teardown.</p>
 <td><strong>measured</strong> on the same live host; see §9.3</td>
 </tr>
 <tr>
-<td>DeBERTa GPU latency/throughput</td>
-<td><strong>modelled</strong> - the checkpoint is not in this package and no GPU is available here</td>
+<td>Legacy single-DeBERTa GPU latency/throughput</td>
+<td><strong>modelled</strong> - checkpoint is not in this package and no GPU is available here</td>
+</tr>
+<tr>
+<td>Latest Qwen + DeBERTa ensemble latency, throughput and cost/1k</td>
+<td><strong>not measured or priced</strong>; export weights and repeat deployment/load tests before quoting</td>
 </tr>
 <tr>
 <td>AWS bill</td>
@@ -1210,56 +1253,47 @@ python scripts/build_docs.py
    should add per-tenant retention controls and a DPA before handling sensitive
    data.</li>
 </ol></section><section class="doc-break compact"><h1>PairSense — Business Plan</h1>
-<p><strong>One-liner:</strong> Directional claim verification for RAG and AI observability — a
-fast, cheap API that tells you whether one phrase actually supports another, and
-stays consistent when you reverse the order.</p>
-<p><strong>Stage:</strong> pre-seed · <strong>Team:</strong> 3 (2 ML, 1 backend) · <strong>Traction:</strong> SemEval-2027
-Track 1 system (<code>cons_l1.0</code>, research dev weighted F1 <strong>0.822</strong>; default CPU
-model <strong>0.629</strong> on <code>/v1/pairs</code>), plus a serving stack, a measured free public
-cloud demo, a failure drill and a cost model.</p>
-<h2>1. Problem</h2>
-<p>Every RAG pipeline, agent and observability product asks the same question:
-<em>does this sentence support that claim?</em> Teams answer it badly today:</p>
-<ol>
-<li><strong>LLM judge.</strong> Flexible but slow and costly; one judgement can cost more than
-   the answer it checks, and verdicts flip when the pair is swapped.</li>
-<li><strong>Generic NLI model.</strong> Cheap but sentence-level and direction-blind: it
-   returns "contradiction" for both orders and gives no calibrated confidence.</li>
-<li><strong>Home-grown classifier.</strong> Works until someone has to own serving, fallbacks,
-   monitoring and drift.</li>
-</ol>
-<p>So grounding is skipped, sampled, or run on a fraction of traffic — and
-hallucination risk stays in production.</p>
-<h2>2. Product</h2>
-<p><strong>PairSense Grounding API</strong> exposes the Track 1 model as a small, predictable
-service: <code>POST /v1/nli</code> (ordered pair → 4 labels + probabilities),
-<code>POST /v1/nli:batch</code> (up to 64 pairs), and <code>POST /v1/pairs</code> (both directions,
-enforcing the reversal algebra: <code>FORWARD</code> ↔ <code>BACKWARD</code>, <code>EQUIVALENCE</code> fixed,
-<code>NEGATIVE_OTHER</code> symmetric). Responses carry <code>model_tier</code>, <code>degraded</code>, <code>cached</code>,
-<code>latency_ms</code> and a request id, so callers can route on quality and cost.</p>
-<p>The service degrades instead of failing: the GPU configuration runs DeBERTa -&gt;
-TF-IDF -&gt; lexical heuristic; the default configuration runs TF-IDF -&gt; heuristic.
-Every claim check returns an answer, and the caller sees which rung produced it.
-A free public cloud demo runs the default ladder on a 2-core GitHub Codespace
-behind a Cloudflare Quick Tunnel; an external Locust runner measured <strong>300
-concurrent users at 406.7 req/s, p95 470 ms and 0.07 % errors</strong>.</p>
-<h2>3. Market and model</h2>
-<p><strong>Beachhead:</strong> teams running 10M–1B monthly model calls — developer tools,
-support, enterprise search, and AI-observability vendors that need a
-verification primitive inside their product. <strong>Why now:</strong> RAG/agent stacks
-standardized in 2024–2026, and evaluation plus guardrails moved from demos to
-procurement requirements (EU AI Act transparency, enterprise AI governance).
-Teams need a cheap, auditable check on <em>all</em> traffic, not a sample.</p>
-<p><strong>Bottom-up:</strong> ~50,000 product teams run a production RAG/agent feature. At $200
-average monthly verification spend, the serviceable market is ~<strong>$120M ARR</strong>;
-adjacent LLM-evaluation spend is larger, but PairSense wins the narrow,
-high-frequency "does A support B" slice.</p>
+<p><strong>One-liner:</strong> Directional claim verification for RAG and AI observability: a fast API that checks whether one phrase supports another and stays consistent when the pair is reversed.</p>
+<p><strong>Stage:</strong> pre-seed · <strong>Team:</strong> 3 (2 ML, 1 backend). <strong>Traction:</strong> a measured Track 1 research pipeline and public Codespaces demo, with load and model-failure evidence.</p>
+<h2>1. Customer and problem</h2>
+<p>RAG, agent and observability teams need to check whether generated claims are supported by source phrases. LLM judges can be costly, slow and inconsistent when inputs are reversed. Generic NLI models often hide direction. Building a reliable serving stack with fallbacks, monitoring and batching is work most product teams do not want to own.</p>
+<h2>2. Product and model role</h2>
+<p>PairSense exposes <code>/v1/nli</code> for one ordered pair, <code>/v1/nli:batch</code> for batches, and <code>/v1/pairs</code> for reversal-aware results with four labels and probabilities. Responses identify the serving tier and whether it degraded. The live demo uses the packaged TF-IDF -&gt; heuristic ladder; on the official dev split, <code>/v1/pairs</code> scores 0.629 weighted F1, 0.910 SoftCons and 0.686 HardCons. The Codespaces host sustained 300 concurrent users at 406.7 req/s, p95 470 ms and 0.07% errors; the fallback drill served 106,971 pairs with no errors.</p>
+<p>The latest research selection, <code>ens_nli_llm</code> (NLI DeBERTa heads plus Qwen2.5-1.5B LoRA), scored 0.874 weighted F1 on dev and met its pre-registered comparison rule. Its weights are absent from the supplied archive, so it is not deployed and has no measured serving cost or capacity. The latest issued <a href="https://statistics-technical-refinance-pcs.trycloudflare.com/docs">demo docs</a> were health-checked on 2026-12-13; Quick Tunnel URLs are temporary.</p>
+<h2>3. Market, alternatives and pricing</h2>
+<p><strong>Beachhead:</strong> developer tools, enterprise search and AI-observability vendors running high-volume RAG or agent products. A working bottom-up estimate assumes 50,000 teams and $200/month average verification spend, or about $120M/year; this is a planning hypothesis, not a measured market study.</p>
+<table>
+<thead>
+<tr>
+<th>Alternative</th>
+<th>Gap PairSense targets</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>LLM judges</td>
+<td>Cost, latency and reversal consistency</td>
+</tr>
+<tr>
+<td>Self-hosted NLI</td>
+<td>Serving, monitoring and fallback burden</td>
+</tr>
+<tr>
+<td>Evaluation platforms</td>
+<td>Need a standalone verification primitive</td>
+</tr>
+<tr>
+<td>General cloud NLP</td>
+<td>Phrase-level direction and consistency</td>
+</tr>
+</tbody>
+</table>
 <table>
 <thead>
 <tr>
 <th>Plan</th>
 <th style="text-align: right;">Price</th>
-<th style="text-align: right;">Included</th>
+<th style="text-align: right;">Included volume</th>
 <th style="text-align: right;">Overage</th>
 </tr>
 </thead>
@@ -1267,160 +1301,40 @@ high-frequency "does A support B" slice.</p>
 <tr>
 <td>Free</td>
 <td style="text-align: right;">$0</td>
-<td style="text-align: right;">10k requests / month</td>
+<td style="text-align: right;">10k/month</td>
 <td style="text-align: right;">—</td>
 </tr>
 <tr>
 <td>Starter</td>
-<td style="text-align: right;">$49 / mo</td>
-<td style="text-align: right;">250k requests</td>
-<td style="text-align: right;">$0.20 / 1k</td>
+<td style="text-align: right;">$49/month</td>
+<td style="text-align: right;">250k/month</td>
+<td style="text-align: right;">$0.20/1k</td>
 </tr>
 <tr>
 <td>Growth</td>
-<td style="text-align: right;">$299 / mo</td>
-<td style="text-align: right;">2M requests</td>
-<td style="text-align: right;">$0.10 / 1k</td>
+<td style="text-align: right;">$299/month</td>
+<td style="text-align: right;">2M/month</td>
+<td style="text-align: right;">$0.10/1k</td>
 </tr>
 <tr>
 <td>Enterprise</td>
-<td style="text-align: right;">from $1,500 / mo</td>
+<td style="text-align: right;">from $1,500/month</td>
 <td style="text-align: right;">20M + SLA + VPC</td>
-<td style="text-align: right;">custom</td>
+<td style="text-align: right;">Custom</td>
 </tr>
 </tbody>
 </table>
-<p>Gross margin is structurally high: modelled serving cost is <strong>$0.008–$0.012 per
-1k requests</strong> at planning load (AWS list prices × measured throughput, including
-idle capacity), against a $0.10–$0.20 list price. The GPU instance dominates the
-bill and falls per request as utilization rises.</p>
-<h2>4. Go-to-market</h2>
-<ol>
-<li><strong>Developer-first launch:</strong> open docs, a public benchmark on the official
-   DiCo-NLI dev split, and a free tier with no sales call.</li>
-<li><strong>Integrations:</strong> drop-in callbacks for LangChain, LlamaIndex and Langfuse —
-   a "grounding check" node is the natural insertion point.</li>
-<li><strong>Design partners:</strong> five RAG/observability teams get free usage and a shared
-   Slack channel in exchange for weekly feedback and a logo.</li>
-<li><strong>Content:</strong> publish directional-consistency comparisons against LLM judges;
-   consistency is the demo that makes the problem obvious.</li>
-<li><strong>Land and expand:</strong> one check per generated answer, then offline eval,
-   regression suites and every agent step.</li>
-</ol>
-<h2>5. Competition and moat</h2>
-<table>
-<thead>
-<tr>
-<th>Alternative</th>
-<th>Weakness PairSense exploits</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>LLM-as-judge (OpenAI, Anthropic, Gemini)</td>
-<td>10–100× cost per check, direction-inconsistent, slow</td>
-</tr>
-<tr>
-<td>Raw self-hosted NLI</td>
-<td>serving, batching, fallbacks and monitoring are the hard part</td>
-</tr>
-<tr>
-<td>Eval platforms (LangSmith, Langfuse, Braintrust)</td>
-<td>strong dashboards, but they call out for the verification primitive</td>
-</tr>
-<tr>
-<td>Cloud NLP APIs</td>
-<td>generic, not phrase-level, not reversal-consistent</td>
-</tr>
-</tbody>
-</table>
-<p><strong>Moat:</strong> (1) a model trained and decoded for <em>directional</em> consistency with
-published Track 1 metrics; (2) a serving stack that makes a GPU model cost less
-than a cent per thousand calls; (3) evaluation data and customer feedback that
-sharpen calibration on real claim distributions.</p>
-<h2>6. Milestones and financials</h2>
-<table>
-<thead>
-<tr>
-<th>Quarter</th>
-<th>Milestone</th>
-<th style="text-align: right;">Paying customers</th>
-<th style="text-align: right;">MRR</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Q1</td>
-<td>API GA, 5 design partners, public benchmark</td>
-<td style="text-align: right;">0</td>
-<td style="text-align: right;">$0</td>
-</tr>
-<tr>
-<td>Q2</td>
-<td>LangChain/Langfuse integrations, self-serve billing</td>
-<td style="text-align: right;">15</td>
-<td style="text-align: right;">~$1.8k</td>
-</tr>
-<tr>
-<td>Q3</td>
-<td>Enterprise pilot, SOC 2 readiness, multi-region</td>
-<td style="text-align: right;">30</td>
-<td style="text-align: right;">~$4.0k</td>
-</tr>
-<tr>
-<td>Q4</td>
-<td>3 enterprise contracts, usage-based expansion</td>
-<td style="text-align: right;">45</td>
-<td style="text-align: right;">~$8–10k</td>
-</tr>
-</tbody>
-</table>
-<p><strong>Cost base:</strong> infrastructure ~$620/month at launch and ~$1,230/month at growth
-(<code>docs/COSTS.md</code>); two ML engineers and one backend engineer. Break-even is ~13
-Starter customers at launch and ~4 Growth customers at scale (~9 at a $150
-blended ARPU).</p>
-<p><strong>Ask:</strong> <strong>$300k pre-seed</strong> for 18 months of runway (3 people, GPU credits,
-security review), plus AWS Activate and NVIDIA Inception credits. Use of funds:
-55% engineering, 20% GTM, 15% infrastructure/security, 10% legal and ops.</p>
-<h2>7. Risks and team</h2>
-<table>
-<thead>
-<tr>
-<th>Risk</th>
-<th>Mitigation</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>LLM judges get dramatically cheaper</td>
-<td>compete on latency, consistency and per-check price; stay 10× cheaper</td>
-</tr>
-<tr>
-<td>Model quality plateaus</td>
-<td>fallback ladder + human-in-the-loop calibration; per-domain adapters</td>
-</tr>
-<tr>
-<td>Platform bundles the feature</td>
-<td>be the neutral primitive inside every observability vendor; integrations first</td>
-</tr>
-<tr>
-<td>GPU supply/price</td>
-<td>TF-IDF fallback already meets the SLO at lower quality; spot + multi-AZ</td>
-</tr>
-<tr>
-<td>Data sensitivity</td>
-<td>no request logging by default, per-tenant retention, DPA before enterprise</td>
-</tr>
-</tbody>
-</table>
-<p><strong>Why this team:</strong> we built and evaluated the Track 1 system, own its
-consistency decoding, and shipped the serving stack and cost model. Model
-quality, batching, fallback and unit economics are de-risked; next is distribution.</p></section><section class="doc-break"><h1>PairSense cost model</h1>
+<p>The AWS estimate for the <strong>legacy single-DeBERTa GPU path</strong> is $0.008–$0.012 per 1,000 requests at planning load, versus $0.10–$0.20 list pricing. It uses estimated GPU throughput and AWS list prices; it is not a measured unit cost for <code>ens_nli_llm</code>. The latest ensemble must be deployed and load-tested before quoting its cost or margin.</p>
+<h2>4. Go-to-market and viability</h2>
+<p>Start with open API documentation, a public benchmark and a 10k-request free tier. Add LangChain, LlamaIndex and Langfuse integrations; recruit five design partners for weekly feedback. Target API GA and five partners in Q1, integrations and self-serve billing in Q2, enterprise pilot in Q3, and three enterprise contracts by Q4. The legacy AWS cost model estimates ~$620/month at launch and ~$1,230/month at growth; roughly 13 Starter or 4 Growth customers cover those modeled costs.</p>
+<h2>5. Risks and next steps</h2>
+<p>The research ensemble is not in the serving image; export weights, add an inference profile, then repeat load and fallback tests and recalculate unit economics. Configure and verify any paid-cloud budget alerts before provisioning; current AWS alert thresholds are proposed, not confirmed. The measured demo uses free Codespaces quota and should be stopped/deleted when the demo is complete. Do not treat the ephemeral public URL, model estimates or dev scores as a production SLA or official-evaluation result.</p></section><section class="doc-break"><h1>PairSense cost model</h1>
 <p><em>Generated by <code>scripts/cost_model.py</code> on December 2026. AWS <code>us-east-1</code> Linux on-demand list prices; spot is a typical value, not a guarantee.</em></p>
 <h2>Assumptions</h2>
 <ul>
 <li>TF-IDF throughput: <strong>250 req/s</strong> per CPU pod (measured locally, see load test).</li>
-<li>DeBERTa throughput: <strong>300 req/s</strong> per A10G (engineering estimate, not measured here).</li>
+<li>Legacy single-DeBERTa throughput: <strong>300 req/s</strong> per A10G (engineering estimate, not measured here).</li>
+<li>The latest research primary <code>ens_nli_llm</code> (NLI DeBERTa heads + Qwen2.5-1.5B LoRA) is not included in these stages. Its weights are absent from the results archive; no throughput or cost per 1k requests has been measured for it.</li>
 <li>A request here is one <code>POST /v1/nli</code> (one ordered pair). A <code>POST /v1/pairs</code> call counts as two.</li>
 <li>730 hours per month; no reserved instances, savings plans or free-tier credits.</li>
 <li><strong>Planning traffic</strong> is the assumed <em>average</em> load used for unit economics; it is deliberately well below provisioned peak because fixed capacity is sized for bursts.</li>
@@ -1629,12 +1543,13 @@ quality, batching, fallback and unit economics are de-risked; next is distributi
 <li><strong>Cloudflare Quick Tunnel:</strong> $0, account-free HTTPS ingress. It is ephemeral, has no SLA, and is not a production load balancer.</li>
 <li><strong>GitHub Actions:</strong> the external Locust runner is free for a public repository. The raw run is retained as a workflow artifact.</li>
 <li><strong>Measured demo cost: $0.00</strong> within the free quota. This path is separate from the AWS Stage A/B/C model above; it is a validation demo, not the production bill.</li>
+<li>The live demo and measured capacity/failure drills serve the packaged TF-IDF -&gt; heuristic ladder, not the latest <code>ens_nli_llm</code> research ensemble.</li>
 </ul>
 <h2>Guardrails</h2>
 <ul>
-<li><strong>Budget alerts:</strong> AWS Budgets at $20 actual / $10 forecast, plus a hard $50 monthly cap.</li>
+<li><strong>Budget alerts:</strong> proposed AWS Budgets at $20 actual / $10 forecast, plus a $50 monthly cap. These settings are not evidence of an AWS Budget already configured; verify them before any paid AWS deployment. The measured Codespaces demo used the free quota.</li>
 <li><strong>Free credits:</strong> AWS Activate ($1k-$5k), GCP $300 / 90 days, Azure $200 / 30 days; GitHub Actions is free for public repositories, while private repositories use included minutes.</li>
-<li><strong>Demo lifecycle:</strong> stop the instance (not just the container) after each demo; <code>terraform destroy</code> / <code>docker compose down -v</code> and release the elastic IP.</li>
+<li><strong>Demo lifecycle:</strong> stop the instance (not just the container) after each demo; <code>terraform destroy</code> / <code>docker compose down -v</code> and release the elastic IP. For the current Codespaces demo, run the stop/delete procedure in <code>docs/RUNBOOK.md</code> §6 when the demo is finished.</li>
 <li><strong>Spot for GPUs:</strong> the service is stateless, so an interruption only costs a 30-60 s replacement.</li>
 <li><strong>Pricing sensitivity:</strong> a 2x traffic increase lowers $/1k roughly 45% because fixed LB/NAT/Redis costs are amortised; GPU spot price swings dominate the bill.</li>
 </ul></section><section class="doc-break"><h1>PairSense — Operations Runbook</h1>
@@ -1693,6 +1608,11 @@ GPU configuration:</p>
    <code>tfidf</code> and <code>heuristic</code>; if the primary failed, it reports the load error and
    <code>primary_loaded=false</code>.</li>
 </ol>
+<p>The latest research selection, <code>ens_nli_llm</code>, is not a serving profile in this
+package. The supplied results archive contains no model weights, and the API
+does not load the Qwen + DeBERTa ensemble. Export and package its weights, add
+and validate an inference profile, then repeat capacity and fallback tests
+before claiming that the public service runs the latest research model.</p>
 <h3>1.4 GitHub Codespaces (free demo used for the measured cloud run)</h3>
 <p>The bonus demo was deployed on a <strong>2-core / 8 GB GitHub Codespace</strong> in West
 Europe, running the same CPU Docker image as the Compose path, with a free
@@ -1820,12 +1740,15 @@ kubectl -n pairsense scale deploy/pairsense-api --replicas=4
 <hr />
 <h2>4. Live demo and failure drill</h2>
 <h3>4.1 One-command live demo (including the kill switch)</h3>
-<p>The current free demo is at
-<code>https://recent-entry-jenny-maintenance.trycloudflare.com</code> (direct Codespaces
-fallback: <code>https://pairsense-demo-7v5vvvw6qj6rfw6vr-8000.app.github.dev</code>). The
-public inference key is <code>pairsense-demo-2026</code>; the admin token is private. For
-the full demo, with the operator's admin token:</p>
-<pre><code class="language-bash">export BASE_URL=&quot;https://recent-entry-jenny-maintenance.trycloudflare.com&quot;
+<p>The latest issued free demo URL is
+<code>https://statistics-technical-refinance-pcs.trycloudflare.com</code> (health, docs
+and OpenAPI returned HTTP 200 on 2026-12-13). Quick Tunnel URLs are temporary;
+after restarting the tunnel, read the new hostname from <code>~/cloudflared.log</code> and
+replace <code>BASE_URL</code> below. The direct Codespaces fallback is
+<code>https://pairsense-demo-7v5vvvw6qj6rfw6vr-8000.app.github.dev</code>. The public
+inference key is <code>pairsense-demo-2026</code>; the admin token is private. For the full
+demo, with the operator's admin token:</p>
+<pre><code class="language-bash">export BASE_URL=&quot;https://statistics-technical-refinance-pcs.trycloudflare.com&quot;
 export API_KEY=&quot;pairsense-demo-2026&quot;   # public demo key, inference only
 export ADMIN_TOKEN=&quot;&lt;private ADMIN_TOKEN&gt;&quot;
 python scripts/demo.py --base-url &quot;$BASE_URL&quot; \

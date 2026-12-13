@@ -5,11 +5,12 @@
 | | |
 |---|---|
 | **Service** | `pairsense-api` 1.0.0 |
-| **Model (research)** | SemEval-2027 Track 1 `cons_l1.0` + `reversible_only` reversal decoding |
+| **Latest research model** | `ens_nli_llm`: NLI DeBERTa heads + Qwen2.5-1.5B LoRA · weighted F1 0.8740 on dev · `reversible_only` |
+| **Latest model availability** | Research result only; weights are not present in the supplied results archive and are not deployed here |
 | **Artifact (default)** | TF-IDF primary, heuristic fallback |
-| **Artifact (GPU)** | DeBERTa-v3-base primary, TF-IDF fallback, lexical last resort |
+| **Legacy GPU profile** | DeBERTa-v3-base primary, TF-IDF fallback, lexical last resort; separate from the latest research ensemble |
 | **Deployment** | Free GitHub Codespaces live demo (measured); AWS single-VM or multi-AZ Kubernetes production design |
-| **Live demo** | `https://recent-entry-jenny-maintenance.trycloudflare.com` (temporary free tunnel; see README) |
+| **Live demo** | `https://statistics-technical-refinance-pcs.trycloudflare.com` (HTTP 200 checked 2026-12-13; temporary free tunnel) |
 | **SLO** | p95 ≤ 500 ms, error rate < 1 %, 99.9 % monthly availability target |
 | **Evidence** | Raw Locust CSVs, dashboards, failure drill, cost model (this repository) |
 
@@ -52,20 +53,28 @@ The order carries meaning: "a man is playing a guitar" → "a man is playing an
 instrument" is a forward entailment, while the reverse pair is a backward
 entailment. `NEGATIVE_OTHER` has no official reverse.
 
-The team's best system is a DeBERTa-v3-base classifier trained with a
-consistency loss (`cons_l1.0`) and decoded with `reversible_only` test-time
-augmentation: probabilities for the three reversible labels are averaged with
-the swapped input, `NEGATIVE_OTHER` is left untouched. On the official dev split
-(660 instances, 277 reversible pairs, 5 seeds) the **research checkpoint**
-scores the following. The checkpoint is not distributed with this package; the
-TF-IDF and heuristic rows are reproduced here and are what the default
-configuration actually serves.
+The latest research selection is `ens_nli_llm`: the NLI-pretrained DeBERTa
+four-way and directional heads averaged with a Qwen2.5-1.5B LoRA member. Its
+official development metrics below use `reversible_only` decoding on 660 rows
+(277 reversible pairs). This result is from the supplied 2026-12-13 results
+archive; it is **not the model currently deployed**. The archive contains no
+model weights. The public service and all capacity/failure measurements still
+use the packaged TF-IDF -> heuristic ladder.
 
-| System | Weighted F1 | SoftCons | HardCons |
+| Research candidate | Weighted F1 | SoftCons | HardCons | NEG F1 | Seeds |
+|---|---:|---:|---:|---:|---:|
+| **`ens_nli_llm` (primary)** | **0.8740** | 0.9170 | **0.8917** | 0.6900 | 3 LoRA member seeds |
+| `ens_nli_llm7b` | 0.8720 | 0.9170 | 0.8953 | 0.6726 | 1 |
+| `ens_nli_base` | 0.8573 | **0.9242** | 0.8773 | **0.6906** | 5 per-head seeds |
+
+The pre-registered paired bootstrap over dev pair groups favors `ens_nli_llm`
+over `ens_nli_base` by +0.0170 weighted F1 (95% CI [+0.0020, +0.0339],
+`P_better=0.989`). The 7B ensemble does not replace it: versus `ens_nli_llm`,
+the gain is -0.0019 (95% CI [-0.0134, +0.0099], `P_better=0.357`). Full
+summary: `evidence/research/latest_research_results.md`.
+
+| Actually packaged / served model | Weighted F1 | SoftCons | HardCons |
 |---|---:|---:|---:|
-| DeBERTa-v3 `cons_l1.0`, none | 0.8212 | 0.8838 | 0.8339 |
-| **DeBERTa-v3 `cons_l1.0`, reversible_only** | **0.8219** | **0.9191** | **0.8534** |
-| DeBERTa-v3 `cons_l1.0` ensemble, reversible_only | 0.8262 | 0.9170 | 0.8556 |
 | TF-IDF directional, raw `/v1/nli` (reproduced) | 0.6253 | 0.8809 | 0.6715 |
 | **TF-IDF directional, `/v1/pairs` `reversible_only` (reproduced)** | **0.6294** | **0.9097** | **0.6859** |
 | TF-IDF directional, `symmetric_neg` (reproduced) | 0.6427 | 0.9350 | 0.7004 |
@@ -134,7 +143,7 @@ PodDisruptionBudget of two.
 | Batching | in-process ASGI micro-batcher | coalesce ≤ 32 pairs within an 8 ms window |
 | Cache | Redis 7 + in-process LRU | key = `sha256(model_version / model_identity / text1 / text2)`, TTL 1 h |
 | Storage | S3 (model artifacts, eval snapshots) + ECR | versioned, immutable inputs; no customer text stored by default |
-| Primary | configured primary tier | TF-IDF (default) or DeBERTa-v3-base `cons_l1.0` (GPU), warm, 1.5 s timeout |
+| Primary | configured primary tier | TF-IDF (default) or legacy single DeBERTa-v3-base `cons_l1.0` (GPU), warm, 1.5 s timeout; neither is the latest Qwen + DeBERTa research ensemble |
 | Fallback | configured fallback tier | heuristic (default) or TF-IDF (GPU), CPU, no GPU dependency |
 | Last resort | lexical containment rules | appended when not already the fallback; cannot fail |
 | Observability | Prometheus, Grafana, Alertmanager | SLO dashboards, pager alerts, tier attribution |
@@ -222,17 +231,18 @@ toggle sent to each container (or the drill run with one replica); the measured
 drill in §9 uses a single process. A production deployment should back the
 switch with a shared feature flag so every replica observes it.
 
-### 5.4 Degradation quality (measured)
+### 5.4 Research quality and deployed fallback quality (measured)
 
-| Tier | Weighted F1 | SoftCons | HardCons | Relative cost |
+| Model / tier | Weighted F1 | SoftCons | HardCons | Runtime status |
 |---|---:|---:|---:|---|
-| DeBERTa `cons_l1.0` (research checkpoint) | 0.8219 | 0.9191 | 0.8534 | GPU |
-| TF-IDF, `/v1/pairs` (reproduced) | 0.6294 | 0.9097 | 0.6859 | CPU |
-| Lexical heuristic (reproduced) | 0.3901 | 0.3249 | 0.2924 | free |
+| `ens_nli_llm` latest research result | 0.8740 | 0.9170 | 0.8917 | Not packaged or deployed; inference cost unmeasured |
+| TF-IDF, `/v1/pairs` (reproduced) | 0.6294 | 0.9097 | 0.6859 | Packaged CPU primary |
+| Lexical heuristic (reproduced) | 0.3901 | 0.3249 | 0.2924 | Packaged fallback |
 
-The **default configuration** starts at the TF-IDF row and falls back to the
-heuristic row; the **GPU configuration** starts at DeBERTa and uses all three
-rows. The TF-IDF row is the default configuration's `/v1/pairs` score; raw `/v1/nli` is
+The deployed default configuration starts at the TF-IDF row and falls back to
+the heuristic row. The separate legacy GPU profile starts at DeBERTa and uses
+all three packaged tiers; it is not `ens_nli_llm`. The TF-IDF row is the
+default configuration's `/v1/pairs` score; raw `/v1/nli` is
 0.6253 / 0.8809 / 0.6715. The ladder is intentionally graceful: availability is preserved at every rung,
 and the loss is a quality degradation the caller can see via `degraded` and
 `model_tier`. The `/readyz` endpoint returns `200` with `X-Model-Degraded: 1`
@@ -512,8 +522,15 @@ cost **$0.00 within the personal quota**; it is a validation path, separate from
 the AWS Stage A/B/C model. The launch stage breaks even at roughly 13 customers
 on the $49 Starter plan; the growth stage at roughly 4 customers on the $299
 Growth plan (or ~9 at a $150 blended ARPU; see the business plan). Guardrails:
-AWS Budgets at $20 actual / $10 forecast, a hard $50 cap, spot for GPUs, 15-day
-Prometheus retention, and a teardown checklist.
+proposed AWS Budgets at $20 actual / $10 forecast, a $50 cap, spot for GPUs,
+15-day Prometheus retention, and a teardown checklist. The budget thresholds
+are recommendations in this design, not evidence that an AWS Budget was
+created; the measured demo used free GitHub Codespaces quota.
+
+The AWS GPU unit-cost figures assume the legacy single-DeBERTa profile. They do
+not include the latest `ens_nli_llm` Qwen + DeBERTa research ensemble. Its
+weights are unavailable in the supplied archive, so its service throughput and
+cost per 1,000 requests have not been measured or priced.
 
 ---
 
@@ -544,12 +561,14 @@ failure drill, scale, incident checklist, teardown.
 |---|---|
 | API endpoints, batching, cache, ladder, kill switch | **measured** locally (pytest + curl) |
 | TF-IDF / heuristic dev quality | **measured** on the official split |
+| Latest notebook research selection `ens_nli_llm`: 0.8740 weighted F1, 0.9170 SoftCons, 0.8917 HardCons | **measured on dev only**; weights absent from the archive and not in the service |
 | 200 users, 298 req/s, p95 420 ms, 0 % errors | **measured** on a 4-core laptop shared with Locust |
 | 331 req/s with a hot cache | **measured**, same caveat |
 | 21,173 fallback pairs, 0 primary | **measured** during the local failure drill |
 | 300 users, 406.7 req/s, p95 470 ms, 0.07 % errors | **measured** on the free 2-core Codespace from a separate Actions runner |
 | 300-user cloud fallback drill | **measured** on the same live host; see §9.3 |
-| DeBERTa GPU latency/throughput | **modelled** - the checkpoint is not in this package and no GPU is available here |
+| Legacy single-DeBERTa GPU latency/throughput | **modelled** - checkpoint is not in this package and no GPU is available here |
+| Latest Qwen + DeBERTa ensemble latency, throughput and cost/1k | **not measured or priced**; export weights and repeat deployment/load tests before quoting |
 | AWS bill | **modelled** from list prices |
 | Free Codespaces/Cloudflare/Actions demo cost | **$0.00 within the free quota**; no card or paid plan used |
 | 99.9 % availability | **design target**, not measured; the free demo has no SLA |

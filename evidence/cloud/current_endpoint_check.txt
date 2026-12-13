@@ -1,0 +1,8 @@
+Current endpoint check
+Checked: 2026-12-13 (Africa/Cairo)
+Base URL: https://statistics-technical-refinance-pcs.trycloudflare.com
+Health: HTTP 200; {"status":"ok","service_version":"1.0.0","model_version":"track1-cons-l1.0-2026-12","primary_loaded":true,"primary_enabled":true,"redis":false,"labels":["EQUIVALENCE","FORWARD_ENTAILMENT","BACKWARD_ENTAILMENT","NEGATIVE_OTHER"]}
+Interactive docs: HTTP 200
+OpenAPI: HTTP 200; /v1/pairs present=True
+Version: HTTP 200; deployed tiers=tfidf, heuristic; primary_loaded=True; model_version=track1-cons-l1.0-2026-12
+Limit: Cloudflare Quick Tunnel host is temporary and may change whenever the tunnel restarts.

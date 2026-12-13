@@ -5,31 +5,38 @@ that decides whether one phrase supports another, enforces reversal consistency,
 and degrades gracefully instead of failing.
 
 This repository is the **bonus deployment package** for SemEval-2027 Task 2
-(DiCo-NLI), Track 1. It packages the team's `cons_l1.0` + `reversible_only`
-system as a deployable service, with a measured load test, a failure drill, a
-cost model, a design document and a two-page business plan.
+(DiCo-NLI), Track 1. It contains the live-demo service, measured load and
+failure evidence, a cost model, system design, business plan and operator
+runbook.
 
-**Model:** DeBERTa-v3-base `cons_l1.0`, `reversible_only` decoding · dev weighted
-F1 **0.8219** (research checkpoint; not included in this package) · SoftCons **0.9191** · HardCons **0.8534** (official 660-row split). The default configuration uses the shipped TF-IDF artifact:
-raw `/v1/nli` scores 0.6253 / 0.8809 / 0.6715, while `/v1/pairs` with
-`reversible_only` scores **0.6294 / 0.9097 / 0.6859** on the same split.
+**Latest research result:** `ens_nli_llm` (NLI DeBERTa heads + Qwen2.5-1.5B
+LoRA), `reversible_only` decoding · official dev weighted F1 **0.8740**,
+SoftCons **0.9170**, HardCons **0.8917**. The result archive contains no model
+weights, so this research ensemble is **not packaged or deployed**. The live
+service uses the shipped TF-IDF artifact: raw `/v1/nli` scores 0.6253 / 0.8809 /
+0.6715, while `/v1/pairs` with `reversible_only` scores **0.6294 / 0.9097 /
+0.6859** on the same official split. Details and bootstrap evidence are in
+[`docs/DESIGN.md`](docs/DESIGN.md) and
+[`evidence/research/latest_research_results.md`](evidence/research/latest_research_results.md).
 
 **Configuration profiles.**
 
 - **Default configuration** (no environment variables): `PRIMARY_KIND=tfidf`,
   `PRIMARY_PATH=models/tfidf_directional.joblib`, `FALLBACK_KIND=heuristic`.
   Its model ladder is **TF-IDF -> heuristic** (two tiers).
-- **GPU configuration** (optional): `PRIMARY_KIND=deberta`,
+- **Legacy GPU configuration** (optional): `PRIMARY_KIND=deberta`,
   `PRIMARY_PATH=models/deberta_cons_l1.0`, `FALLBACK_KIND=tfidf`,
   `MODEL_DEVICE=cuda`. Its model ladder is **DeBERTa -> TF-IDF -> heuristic**
-  (three tiers).
+  (three tiers). It is not the latest research ensemble.
 
 > **Honest scope.** The bonus service was deployed on a free **2-core GitHub
 > Codespace** and exercised through a public Cloudflare Quick Tunnel by an
 > external GitHub Actions Locust runner. The cloud staircase and fallback drill
 > are **measured**; the original 4-core laptop results are retained as separate
-> local evidence. The GPU profile is still absent and its latency, throughput and
-> bill are **modelled**, not measured. The live URL is temporary and free; it
+> local evidence. The latest Qwen + DeBERTa research ensemble is not present in
+> this package; its service latency, throughput and cost are unknown. The legacy
+> single-DeBERTa GPU profile is absent and its latency, throughput and bill are
+> **modelled**, not measured. The live URL is temporary and free; it
 > has no production SLA. `docs/DESIGN.md` §12 lists every claim as measured,
 > modelled or design target.
 
@@ -37,13 +44,16 @@ raw `/v1/nli` scores 0.6253 / 0.8809 / 0.6715, while `/v1/pairs` with
 
 | File | What it is |
 |---|---|
-| [`docs/PairSense_Bonus_Package.pdf`](docs/PairSense_Bonus_Package.pdf) | Full submission: cover + design + business plan + costs + runbook (27 pages) |
-| [`docs/DESIGN.pdf`](docs/DESIGN.pdf) | System design, architecture, resilience, load test, failure drill, cost model (15 pages) |
+| [`docs/PairSense_Bonus_Package.pdf`](docs/PairSense_Bonus_Package.pdf) | Full submission: cover + design + business plan + costs + runbook (30 pages) |
+| [`docs/DESIGN.pdf`](docs/DESIGN.pdf) | System design, architecture, resilience, load test, failure drill, cost model (16 pages) |
 | [`docs/BUSINESS_PLAN.pdf`](docs/BUSINESS_PLAN.pdf) | Two-page startup business plan |
 | [`docs/architecture.png`](docs/architecture.png) | Architecture diagram (SVG source alongside) |
 | [`docs/COSTS.md`](docs/COSTS.md) | Generated cost model and unit economics |
 | [`docs/RUNBOOK.md`](docs/RUNBOOK.md) | Deploy, verify, scale, failure drill, incident, teardown |
 | [`evidence/`](evidence/) | Raw Locust CSVs, summaries, Prometheus deltas, dashboards |
+| [`research/dico_nli_task2_track1_v7_1_updated_20261213.ipynb`](research/dico_nli_task2_track1_v7_1_updated_20261213.ipynb) | Updated research notebook |
+| [`evidence/research/latest_research_results.md`](evidence/research/latest_research_results.md) | Latest metrics and paired-bootstrap decisions |
+| [`evidence/research/dico_nli_results_20261213_154034.zip`](evidence/research/dico_nli_results_20261213_154034.zip) | Source results archive (Git LFS; no model weights) |
 
 ## Headline results (measured)
 
@@ -66,17 +76,22 @@ with 0.62 % errors.
 
 | | |
 |---|---|
-| **Public HTTPS base URL** | **https://recent-entry-jenny-maintenance.trycloudflare.com** |
+| **Public HTTPS base URL** | **https://statistics-technical-refinance-pcs.trycloudflare.com** (checked 2026-12-13; temporary) |
 | Source repository | https://github.com/shihab1zx/pairsense-grounding-api |
 | Direct Codespaces URL | https://pairsense-demo-7v5vvvw6qj6rfw6vr-8000.app.github.dev |
 | Host | GitHub Codespaces, West Europe, **2 vCPU / 8 GB RAM / 32 GB** |
 | Runtime | Python 3.12-slim Docker image; TF-IDF primary -> heuristic fallback; no Redis; cache off |
 | Demo API key | `pairsense-demo-2026` (public, demo-only; revoked when the demo is deleted) |
-| Interactive docs | https://recent-entry-jenny-maintenance.trycloudflare.com/docs |
+| Interactive docs | https://statistics-technical-refinance-pcs.trycloudflare.com/docs |
 | Uptime scope | Free Quick Tunnel, no SLA; URL changes if the tunnel or workspace restarts |
 
+The latest endpoint check confirms that this URL serves the packaged TF-IDF ->
+heuristic profile (`/healthz`, `/docs` and `/openapi.json` returned HTTP 200).
+The 300-user capacity and fallback measurements were captured on the previous
+tunnel hostname; issuing this new hostname does not repeat those load tests.
+
 ```bash
-curl -s https://recent-entry-jenny-maintenance.trycloudflare.com/v1/nli \
+curl -s https://statistics-technical-refinance-pcs.trycloudflare.com/v1/nli \
   -H 'X-API-Key: pairsense-demo-2026' \
   -H 'content-type: application/json' \
   -d '{"text1":"a man is playing a guitar",
@@ -197,14 +212,16 @@ docker compose up --build     # api + redis + prometheus + grafana
   a free Cloudflare Quick Tunnel, and the repository's `Cloud load test`
   workflow for external Locust evidence. It is a temporary demo, not a
   production host.
-- **Real DeBERTa:** copy the checkpoint to `models/deberta_cons_l1.0/`, set
+- **Legacy single-DeBERTa GPU profile:** copy that checkpoint to `models/deberta_cons_l1.0/`, set
   `PRIMARY_KIND=deberta`, `FALLBACK_KIND=tfidf`, then re-run
   `deploy/vm/bootstrap.sh`. It builds `Dockerfile.gpu` automatically.
   `scripts/export_deberta.py` documents the expected export layout.
 
-Guardrails: create AWS Budgets ($20 actual / $10 forecast, $50 hard cap), tag
-everything `project=pairsense`, use spot for the GPU, and follow the teardown
-checklist in `docs/RUNBOOK.md` §6.
+Guardrails: the AWS $20 actual / $10 forecast alerts and $50 hard cap are
+**proposed settings, not verified as configured**. The measured demo used the
+free Codespaces quota. Before any paid AWS deployment, create and verify the
+budget alerts, tag resources `project=pairsense`, use spot for the GPU, and
+follow the teardown checklist in `docs/RUNBOOK.md` §6.
 
 ## Resilience
 
@@ -235,7 +252,7 @@ The deployed cloud run used the manual **Cloud load test** workflow (`.github/wo
 ```bash
 gh workflow run loadtest-cloud.yml \
   -R shihab1zx/pairsense-grounding-api \
-  -f mode=capacity -f host=https://recent-entry-jenny-maintenance.trycloudflare.com \
+  -f mode=capacity -f host=https://statistics-technical-refinance-pcs.trycloudflare.com \
   -f users='5 10 20 30 50 75 100 150 200 250 300 350 400 450 500' \
   -f duration=45 -f tag=cloud
 ```
