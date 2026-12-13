@@ -199,7 +199,7 @@ def markdown(scenarios: list[Scenario], args) -> str:
         "## Guardrails",
         "",
         "- **Budget alerts:** AWS Budgets at $20 actual / $10 forecast, plus a hard $50 monthly cap.",
-        "- **Free credits:** AWS Activate ($1k-$5k), GCP $300 / 90 days, Azure $200 / 30 days; GitHub Actions 2,000 min/month.",
+        "- **Free credits:** AWS Activate ($1k-$5k), GCP $300 / 90 days, Azure $200 / 30 days; GitHub Actions is free for public repositories, while private repositories use included minutes.",
         "- **Demo lifecycle:** stop the instance (not just the container) after each demo; `terraform destroy` / "
         "`docker compose down -v` and release the elastic IP.",
         "- **Spot for GPUs:** the service is stateless, so an interruption only costs a 30-60 s replacement.",
