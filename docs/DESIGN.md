@@ -8,7 +8,8 @@
 | **Model (research)** | SemEval-2027 Track 1 `cons_l1.0` + `reversible_only` reversal decoding |
 | **Artifact (default)** | TF-IDF primary, heuristic fallback |
 | **Artifact (GPU)** | DeBERTa-v3-base primary, TF-IDF fallback, lexical last resort |
-| **Deployment** | AWS single-VM demo (Docker Compose) or multi-AZ Kubernetes |
+| **Deployment** | Free GitHub Codespaces live demo (measured); AWS single-VM or multi-AZ Kubernetes production design |
+| **Live demo** | `https://recent-entry-jenny-maintenance.trycloudflare.com` (temporary free tunnel; see README) |
 | **SLO** | p95 ≤ 500 ms, error rate < 1 %, 99.9 % monthly availability target |
 | **Evidence** | Raw Locust CSVs, dashboards, failure drill, cost model (this repository) |
 
@@ -32,11 +33,12 @@ unavailable, the service degrades to TF-IDF and then to the lexical heuristic;
 failure drill in §9 proves this with the primary model switched off: 21,173
 pairs served, 0 errors, 0 primary-tier predictions.
 
-On a 4-core laptop (the only hardware available for this submission) the
-no-cache service sustained **200 concurrent Locust users at 298 req/s, p95
-420 ms, 0.00 % errors**. A hot cache raises the sustained load to **331 req/s at
-200 users, p95 310 ms**. Cloud GPU throughput and cost are clearly labelled as
-*modelled* numbers, not measured ones.
+On a 4-core laptop the no-cache service sustained **200 concurrent Locust users
+at 298 req/s, p95 420 ms, 0.00 % errors**. A hot cache raises the sustained load
+to **331 req/s at 200 users, p95 310 ms**. A free 2-core GitHub Codespace live
+demo was also deployed and exercised by an external GitHub Actions Locust
+runner; its measured staircase is in §8.5. Cloud GPU throughput and cost remain
+clearly labelled as *modelled* numbers, not measured ones.
 
 ---
 

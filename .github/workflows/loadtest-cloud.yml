@@ -107,15 +107,15 @@ jobs:
           python - <<'PY'
           import re
           from pathlib import Path
-          pattern = re.compile(r'^pairsense_model_tier_total\\{tier="([^"]+)"\\}\\s+([0-9.]+)', re.M)
+          pattern = re.compile(r'^pairsense_model_tier_total\{tier="([^"]+)"\}\s+([0-9.]+)', re.M)
           def counts(path):
               return {m.group(1): float(m.group(2)) for m in pattern.finditer(Path(path).read_text())}
           before = counts("/tmp/tiers_before.txt")
           after = counts("/tmp/tiers_after.txt")
-          primary_delta = after.get("primary", 0.0) - before.get("primary", 0.0)
+          primary_delta = after.get("tfidf", 0.0) - before.get("tfidf", 0.0)
           fallback_delta = after.get("heuristic", 0.0) - before.get("heuristic", 0.0)
-          print(f"primary delta={primary_delta} heuristic delta={fallback_delta}")
-          assert primary_delta == 0.0, "primary served predictions during the failure drill"
+          print(f"primary-tier (tfidf) delta={primary_delta} heuristic delta={fallback_delta}")
+          assert primary_delta == 0.0, "primary tier served predictions during the failure drill"
           assert fallback_delta > 0.0, "fallback did not serve any predictions"
           PY
           curl -fsS -D /tmp/ready_headers "$HOST/readyz" -o /tmp/ready.json

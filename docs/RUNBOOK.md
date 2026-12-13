@@ -78,6 +78,64 @@ GPU configuration:
    `tfidf` and `heuristic`; if the primary failed, it reports the load error and
    `primary_loaded=false`.
 
+### 1.4 GitHub Codespaces (free demo used for the measured cloud run)
+
+The bonus demo was deployed on a **2-core / 8 GB GitHub Codespace** in West
+Europe, running the same CPU Docker image as the Compose path, with a free
+Cloudflare Quick Tunnel for HTTPS. It needs no cloud account, card or paid plan;
+it consumes the personal Codespaces quota (120 core-hours/month at the time of
+writing). It is a temporary demo, not a production host.
+
+```bash
+# one-time browser device authorization
+gh auth refresh -h github.com -s codespace
+
+# create the 2-core workspace (4 h idle stop, 24 h retention backstop)
+gh codespace create -R shihab1zx/pairsense-grounding-api -b main \
+  -m basicLinux32gb --idle-timeout 4h --retention-period 24h \
+  --default-permissions -d pairsense-demo
+
+NAME=$(gh codespace list --json name \
+  -q '.[] | select(.name|startswith("pairsense-demo")) | .name' | head -1)
+```
+
+Create a local `.env.demo` with `API_KEYS`, `ADMIN_TOKEN`, `CACHE_ENABLED=false`,
+and `RATE_LIMIT_PER_MIN=60000`; never commit it. Copy it and start the image:
+
+```bash
+gh codespace cp -c "$NAME" .env.demo remote:.pairsense.env
+gh codespace ssh -c "$NAME" -- 'chmod 600 ~/.pairsense.env'
+gh codespace ssh -c "$NAME" -- 'cd /workspaces/pairsense-grounding-api &&
+  docker build -t pairsense/api:demo . &&
+  docker rm -f pairsense-cloud 2>/dev/null || true;
+  docker run -d --name pairsense-cloud --restart unless-stopped \
+    --network host --env-file /home/codespace/.pairsense.env \
+    pairsense/api:demo'
+```
+
+The direct GitHub port URL is
+`https://<codespace-name>-8000.app.github.dev`; register it with
+`gh codespace ports forward 8000:8000 -c "$NAME"` and
+`gh codespace ports visibility 8000:public -c "$NAME"`. GitHub's public port
+proxy rate-limits sustained traffic, so the measured run used a free Cloudflare
+Quick Tunnel instead:
+
+```bash
+gh codespace ssh -c "$NAME" -- 'cd ~ &&
+  curl -fsSL -o cloudflared \
+  https://github.com/cloudflare/cloudflared/releases/latest/download/cloudflared-linux-amd64 &&
+  chmod +x cloudflared &&
+  nohup ./cloudflared tunnel --url http://127.0.0.1:8000 --no-autoupdate \
+    > ~/cloudflared.log 2>&1 &'
+gh codespace ssh -c "$NAME" -- \
+  'sleep 8; grep -o "https://[-a-z0-9]*\.trycloudflare\.com" ~/cloudflared.log | head -1'
+```
+
+The URL is random and lives only while the tunnel and workspace are running.
+For a reproducible local equivalent see
+`deploy/codespaces/README.md`. The measured URL and results are in
+`README.md` and `docs/DESIGN.md` §8.5.
+
 ---
 
 ## 2. Health and SLO checks
@@ -187,6 +245,21 @@ Expected during the drill: zero Locust failures, `tier="heuristic"` only,
 `fallback_total` increments, and `/readyz` returns 200 with
 `X-Model-Degraded: 1`. After step 5 it returns `status: ok` again.
 
+The deployed cloud drill is reproducible from the repository's Actions tab
+without exposing either token in logs. Store `PAIRSENSE_API_KEY` and
+`PAIRSENSE_ADMIN_TOKEN` as repository secrets, then dispatch:
+
+```bash
+gh workflow run loadtest-cloud.yml \
+  -R shihab1zx/pairsense-grounding-api -f mode=failure \
+  -f host=https://<public-demo-url> \
+  -f users='10 20 30 50 75 100' -f duration=45 -f tag=cloud
+```
+
+The workflow disables the primary, checks a degraded response, runs Locust with
+`EXPECT_FALLBACK=1`, asserts that the primary metric did not move and that the
+heuristic metric did, and restores the primary in an `always()` recovery step.
+
 The Compose production overlay runs two API replicas, and `/admin/model` is
 process-local. For a public drill, either scale the API to one replica before
 the test:
@@ -252,10 +325,18 @@ docker compose -f docker-compose.yml -f docker-compose.prod.yml down -v
 
 # Kubernetes
 kubectl delete namespace pairsense
+
+# GitHub Codespaces demo (compute + storage)
+NAME=$(gh codespace list --json name \
+  -q '.[] | select(.name|startswith("pairsense-demo")) | .name' | head -1)
+gh codespace stop -c "$NAME"
+gh codespace delete -c "$NAME"
 ```
 
 Check the console for orphaned EBS volumes, elastic IPs and NAT gateways; these
-are the usual post-demo leaks.
+are the usual post-demo leaks. The Codespaces stop releases compute; deletion
+removes storage and the tunnel processes. If you only stop it,
+`--retention-period 24h` is the backstop that deletes it automatically.
 
 ---
 
