@@ -10,8 +10,8 @@
 | **Latest model availability** | Research result only; component weights are not packaged for serving and are not deployed here |
 | **Artifact (default)** | TF-IDF primary, heuristic fallback |
 | **Legacy GPU profile** | DeBERTa-v3-base primary, TF-IDF fallback, lexical last resort; separate from the latest research ensemble |
-| **Deployment** | Free GitHub Codespaces live demo (measured); AWS single-VM or multi-AZ Kubernetes production design |
-| **Live demo** | No active public URL verified (latest shared Quick Tunnel hostname failed DNS resolution on 2026-12-19; see `evidence/cloud/current_endpoint_check.txt`) |
+| **Deployment** | GitHub Codespaces live demo (2 vCPU / 8 GB; 1-hour idle stop, 24-hour retention); AWS single-VM or multi-AZ Kubernetes production design |
+| **Live demo** | [https://pairsense-ui-demo-4jvjjj6549pq3j5v4-8000.app.github.dev](https://pairsense-ui-demo-4jvjjj6549pq3j5v4-8000.app.github.dev) (public port 8000; UI at `/`, API docs at `/docs`; checked 2026-12-19) |
 | **SLO** | p95 ≤ 500 ms, error rate < 1 %, 99.9 % monthly availability target |
 | **Evidence** | Raw Locust CSVs, dashboards, failure drill, cost model (this repository) |
 
@@ -428,7 +428,7 @@ one-instant HTTP 429s from the forwarding edge; the application's
 `pairsense_rejected_total` counter stayed empty, so they are not application
 rate limiting.
 
-This is a **free demo, not a production capacity claim**: the edge is a Quick
+This is a **temporary Codespaces demo, not a production capacity claim**: the edge is a Quick
 Tunnel with no SLA, and the 2-core workspace is shared with the workspace agent.
 The raw CSVs, combined summary and rendered dashboard are in
 `evidence/loadtest/cloud_capacity/`; the complete workflow is
@@ -578,7 +578,7 @@ failure drill, scale, incident checklist, teardown.
 | Latest Qwen + DeBERTa ensemble latency, throughput and cost/1k | **not measured or priced**; export weights and repeat deployment/load tests before quoting |
 | AWS bill | **modelled** from list prices |
 | Free Codespaces/Cloudflare/Actions demo cost | **$0.00 within the free quota**; no card or paid plan used |
-| 99.9 % availability | **design target**, not measured; the free demo has no SLA |
+| 99.9 % availability | **design target**, not measured; the temporary Codespaces demo has no SLA |
 
 The repository ships a TF-IDF primary so the default configuration runs without
 the missing checkpoint. Setting `PRIMARY_KIND=deberta` and placing the Colab

@@ -1,4 +1,4 @@
-# Free GitHub Codespaces demo
+# GitHub Codespaces demo
 
 This is the path used for the live public demo: a 2-core GitHub Codespace runs
 the CPU Docker image, and a free Cloudflare Quick Tunnel (or the Codespaces
@@ -10,23 +10,16 @@ free account at the time of writing).
 
 | | |
 |---|---|
-| Last checked Quick Tunnel URL | `recent-entry-jenny-maintenance.trycloudflare.com` (DNS did not resolve on 2026-12-19; no active public URL verified) |
-| Direct Codespaces fallback | https://pairsense-demo-7v5vvvw6qj6rfw6vr-8000.app.github.dev |
-| Workspace | `pairsense-demo-7v5vvvw6qj6rfw6vr`, `basicLinux32gb`, West Europe |
-| Public demo key | `pairsense-demo-2026` (inference only; public, demo-only) |
+| Active public URL | [https://pairsense-ui-demo-4jvjjj6549pq3j5v4-8000.app.github.dev](https://pairsense-ui-demo-4jvjjj6549pq3j5v4-8000.app.github.dev) (HTTP 200; checked 2026-12-19) |
+| Browser UI | [https://pairsense-ui-demo-4jvjjj6549pq3j5v4-8000.app.github.dev/](https://pairsense-ui-demo-4jvjjj6549pq3j5v4-8000.app.github.dev/) · [API docs](https://pairsense-ui-demo-4jvjjj6549pq3j5v4-8000.app.github.dev/docs) |
+| Workspace | `pairsense-ui-demo-4jvjjj6549pq3j5v4`, `basicLinux32gb`, West Europe; stops after 1h idle, 24h retention after shutdown |
+| Inference key | Not required on current demo; admin endpoints disabled |
 | Image/runtime | `pairsense/api:cloud`, Python 3.12-slim, TF-IDF -> heuristic, cache off |
 | External capacity | **300 users max sustained, 406.7 req/s, p95 470 ms, 0.07 % errors** |
 | External fallback drill | **300 users, 467.5 req/s, p95 320 ms, 0 errors, 106,971 heuristic pairs** |
 | Raw evidence | `evidence/loadtest/cloud_capacity/`, `evidence/loadtest/cloud_failure/`, `evidence/cloud/` |
 
-The public key is deliberately not the admin token: callers can run inference,
-but only the operator can use the kill switch. The 300-user capacity and failure
-measurements are historical runs captured on the previous tunnel. They remain
-valid for that captured run but do not prove a current endpoint exists. On
-2026-12-19 the latest shared Quick Tunnel hostname did not resolve; a new
-Codespace and tunnel must be started before sharing a public demo URL. The local
-service check and current external endpoint status are recorded in
-`evidence/cloud/current_endpoint_check.txt`.
+Inference is open on the demo and rate-limited; admin endpoints stay disabled because no admin token is configured. The 300-user capacity and failure measurements are historical runs captured on a different deployment; the current UI/API has not been load-tested. The Codespaces port is public. Current external checks are in `evidence/cloud/current_endpoint_check.txt`.
 
 > **Scope:** this is a temporary demo, not the production topology. The
 > Codespace is a development machine, the Quick Tunnel URL changes when the
@@ -78,9 +71,10 @@ PORT=8000
 GIT_SHA=5db8d8f
 ```
 
-For the current public demo, `API_KEYS` contains the operator's private key plus
-the public demo key `pairsense-demo-2026`; keep only the public one in any
-shared instructions.
+For the current public demo, `API_KEYS` and `ADMIN_TOKEN` are unset: inference
+is open and admin actions are disabled. If you recreate a secured operator
+demo, configure private values using Codespaces secrets; never commit them or
+put an admin token in the browser UI.
 
 ```bash
 NAME=$(gh codespace list --json name -q '.[] | select(.name|startswith("pairsense-demo")) | .name' | head -1)

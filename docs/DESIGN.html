@@ -77,11 +77,11 @@ strong { color: #12253f; }
 </tr>
 <tr>
 <td><strong>Deployment</strong></td>
-<td>Free GitHub Codespaces live demo (measured); AWS single-VM or multi-AZ Kubernetes production design</td>
+<td>GitHub Codespaces live demo (2 vCPU / 8 GB; 1-hour idle stop, 24-hour retention); AWS single-VM or multi-AZ Kubernetes production design</td>
 </tr>
 <tr>
 <td><strong>Live demo</strong></td>
-<td>No active public URL verified (latest shared Quick Tunnel hostname failed DNS resolution on 2026-12-19; see <code>evidence/cloud/current_endpoint_check.txt</code>)</td>
+<td><a href="https://pairsense-ui-demo-4jvjjj6549pq3j5v4-8000.app.github.dev">https://pairsense-ui-demo-4jvjjj6549pq3j5v4-8000.app.github.dev</a> (public port 8000; UI at <code>/</code>, API docs at <code>/docs</code>; checked 2026-12-19)</td>
 </tr>
 <tr>
 <td><strong>SLO</strong></td>
@@ -945,7 +945,7 @@ the edge returns some <code>429</code>s. The 13 errors in the 300-user stage are
 one-instant HTTP 429s from the forwarding edge; the application's
 <code>pairsense_rejected_total</code> counter stayed empty, so they are not application
 rate limiting.</p>
-<p>This is a <strong>free demo, not a production capacity claim</strong>: the edge is a Quick
+<p>This is a <strong>temporary Codespaces demo, not a production capacity claim</strong>: the edge is a Quick
 Tunnel with no SLA, and the 2-core workspace is shared with the workspace agent.
 The raw CSVs, combined summary and rendered dashboard are in
 <code>evidence/loadtest/cloud_capacity/</code>; the complete workflow is
@@ -1211,7 +1211,7 @@ failure drill, scale, incident checklist, teardown.</p>
 </tr>
 <tr>
 <td>99.9 % availability</td>
-<td><strong>design target</strong>, not measured; the free demo has no SLA</td>
+<td><strong>design target</strong>, not measured; the temporary Codespaces demo has no SLA</td>
 </tr>
 </tbody>
 </table>

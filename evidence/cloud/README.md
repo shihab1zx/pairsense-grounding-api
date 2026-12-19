@@ -9,8 +9,7 @@ historical and have not been rewritten.
 - Historical evidence URL: https://recent-entry-jenny-maintenance.trycloudflare.com
 - Previously checked URL: https://statistics-technical-refinance-pcs.trycloudflare.com
   (HTTP 200 on 2026-12-13; temporary; no longer treated as current)
-- Current status: the latest shared hostname failed DNS resolution on 2026-12-19;
-  the API was launched and checked locally on 127.0.0.1:8001 only.
+- Current active demo: https://pairsense-ui-demo-4jvjjj6549pq3j5v4-8000.app.github.dev (public port 8000, checked 2026-12-19); the root serves the UI.
 - Direct fallback: https://pairsense-demo-7v5vvvw6qj6rfw6vr-8000.app.github.dev
 - Public inference key: `pairsense-demo-2026` (demo-only; no admin rights)
 - Image commit: `5db8d8f`

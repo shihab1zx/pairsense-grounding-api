@@ -71,28 +71,21 @@ with 0.62 % errors.
 
 | | |
 |---|---|
-| **Public HTTPS base URL** | **No active public URL** (latest Quick Tunnel URL checked 2026-12-19; DNS name no longer resolves) |
+| **Public HTTPS base URL** | **https://pairsense-ui-demo-4jvjjj6549pq3j5v4-8000.app.github.dev** (Codespaces, checked 2026-12-19; port 8000 public) |
 | Source repository | https://github.com/shihab1zx/pairsense-grounding-api |
-| Direct Codespaces URL | https://pairsense-demo-7v5vvvw6qj6rfw6vr-8000.app.github.dev |
-| Host | GitHub Codespaces, West Europe, **2 vCPU / 8 GB RAM / 32 GB** |
+| Direct Codespaces URL | https://pairsense-ui-demo-4jvjjj6549pq3j5v4-8000.app.github.dev |
+| Host | GitHub Codespaces `pairsense-ui-demo-4jvjjj6549pq3j5v4`, **2 vCPU / 8 GB RAM / 32 GB**; auto-stop after 1 hour idle, 24-hour retention |
 | Runtime | Python 3.12-slim Docker image; TF-IDF primary -> heuristic fallback; no Redis; cache off |
-| Demo API key | `pairsense-demo-2026` (public, demo-only; revoked when the demo is deleted) |
-| Interactive docs | Unavailable until a new tunnel is issued |
+| Inference authentication | No API key required for this demo; admin endpoints disabled |
+| Interactive UI / API docs | [UI](https://pairsense-ui-demo-4jvjjj6549pq3j5v4-8000.app.github.dev/) · [Swagger docs](https://pairsense-ui-demo-4jvjjj6549pq3j5v4-8000.app.github.dev/docs) |
 | Uptime scope | Free Quick Tunnel, no SLA; URL changes if the tunnel or workspace restarts |
 
-Historical endpoint checks from 2026-12-13 verified the packaged TF-IDF ->
-heuristic profile. On 2026-12-19 the latest shared Quick Tunnel hostname did not
-resolve; there is no currently verified public URL. See
-`evidence/cloud/current_endpoint_check.txt` for the latest status. The local
-service can be started with `python -m uvicorn pairsense.app:app --host 127.0.0.1 --port 8000`.
-The 300-user capacity and fallback measurements were captured on the previous
-tunnel hostname; issuing this new hostname does not repeat those load tests.
+The active Codespaces demo was checked on 2026-12-19: the web UI, `/healthz`, `/readyz`, `/docs` and `/v1/pairs` all returned HTTP 200. It runs the packaged TF-IDF primary with a heuristic fallback; the research ensemble weights are not in this service. Codespaces auto-stops after one idle hour and is deleted after 24 hours stopped. The historical 300-user capacity and fallback measurements were captured on a different service run; this deployment has not been load-tested. Current checks: `evidence/cloud/current_endpoint_check.txt`.
 
 ```bash
 # Set this after starting a new Quick Tunnel; see deploy/codespaces/README.md.
-export BASE_URL="https://<new-quick-tunnel-hostname>"
+export BASE_URL="https://pairsense-ui-demo-4jvjjj6549pq3j5v4-8000.app.github.dev"
 curl -s "$BASE_URL/v1/nli" \
-  -H 'X-API-Key: pairsense-demo-2026' \
   -H 'content-type: application/json' \
   -d '{"text1":"a man is playing a guitar",
        "text2":"a man is playing an instrument"}'

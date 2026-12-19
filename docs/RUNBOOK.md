@@ -211,37 +211,23 @@ The service is stateless; scale horizontally. Keep one GPU pod per A10G.
 
 ## 4. Live demo and failure drill
 
-### 4.1 One-command live demo (including the kill switch)
+### 4.1 Verify the active public demo
 
-The web interface is served from `/`; `/docs` is the developer reference. The
-last Quick Tunnel hostname checked on 2026-12-19 did not resolve, and the
-Codespaces fallback has not been verified. Start a new Codespace and tunnel,
-then set `BASE_URL` to the new HTTPS hostname before running these commands.
-The public inference key is `pairsense-demo-2026`; the admin token is private.
-For the full
-demo, with the operator's admin token:
+The active Codespaces demo is `https://pairsense-ui-demo-4jvjjj6549pq3j5v4-8000.app.github.dev`; its UI is at `/` and Swagger at `/docs`. Inference is open without an API key and rate-limited; admin endpoints are disabled on this public instance. The Codespace auto-stops after one idle hour and is deleted after 24 hours stopped. The historical cloud capacity and failure measurements came from a different run and were not repeated for this deployment.
 
 ```bash
-export BASE_URL="https://<new-quick-tunnel-hostname>"
-export API_KEY="pairsense-demo-2026"   # public demo key, inference only
-export ADMIN_TOKEN="<private ADMIN_TOKEN>"
-python scripts/demo.py --base-url "$BASE_URL" \
-  --api-key "$API_KEY" --admin-token "$ADMIN_TOKEN"
+export BASE_URL="https://pairsense-ui-demo-4jvjjj6549pq3j5v4-8000.app.github.dev"
+curl -fsS "$BASE_URL/healthz"
+curl -fsS "$BASE_URL/readyz"
+curl -fsS -X POST "$BASE_URL/v1/pairs" \
+  -H 'content-type: application/json' \
+  -d '{"text1":"a dog is an animal","text2":"an animal is a dog"}'
 ```
-
-A public caller can use the same key for the inference endpoints:
-
-```bash
-curl -s "$BASE_URL/v1/nli" \
-  -H "X-API-Key: $API_KEY" -H 'content-type: application/json' \
-  -d '{"text1":"a man is playing a guitar","text2":"a man is playing an instrument"}'
-```
-
-It calls `/v1/nli`, `/v1/pairs` and `/v1/nli:batch`, disables the primary tier,
-shows a `degraded=true` fallback response, re-enables the primary and prints the
-tier counters. This is the live failure demo; the load-test version follows.
 
 ### 4.2 Failure drill (reproducible)
+
+Run this only on a protected instance with a separately configured private `ADMIN_TOKEN`; the public demo above has admin actions disabled.
+
 
 ```bash
 # 1. cache off, primary on

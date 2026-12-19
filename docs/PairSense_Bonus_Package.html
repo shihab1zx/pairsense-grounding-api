@@ -91,11 +91,11 @@ strong { color: #12253f; }
 </tr>
 <tr>
 <td><strong>Deployment</strong></td>
-<td>Free GitHub Codespaces live demo (measured); AWS single-VM or multi-AZ Kubernetes production design</td>
+<td>GitHub Codespaces live demo (2 vCPU / 8 GB; 1-hour idle stop, 24-hour retention); AWS single-VM or multi-AZ Kubernetes production design</td>
 </tr>
 <tr>
 <td><strong>Live demo</strong></td>
-<td>No active public URL verified (latest shared Quick Tunnel hostname failed DNS resolution on 2026-12-19; see <code>evidence/cloud/current_endpoint_check.txt</code>)</td>
+<td><a href="https://pairsense-ui-demo-4jvjjj6549pq3j5v4-8000.app.github.dev">https://pairsense-ui-demo-4jvjjj6549pq3j5v4-8000.app.github.dev</a> (public port 8000; UI at <code>/</code>, API docs at <code>/docs</code>; checked 2026-12-19)</td>
 </tr>
 <tr>
 <td><strong>SLO</strong></td>
@@ -959,7 +959,7 @@ the edge returns some <code>429</code>s. The 13 errors in the 300-user stage are
 one-instant HTTP 429s from the forwarding edge; the application's
 <code>pairsense_rejected_total</code> counter stayed empty, so they are not application
 rate limiting.</p>
-<p>This is a <strong>free demo, not a production capacity claim</strong>: the edge is a Quick
+<p>This is a <strong>temporary Codespaces demo, not a production capacity claim</strong>: the edge is a Quick
 Tunnel with no SLA, and the 2-core workspace is shared with the workspace agent.
 The raw CSVs, combined summary and rendered dashboard are in
 <code>evidence/loadtest/cloud_capacity/</code>; the complete workflow is
@@ -1225,7 +1225,7 @@ failure drill, scale, incident checklist, teardown.</p>
 </tr>
 <tr>
 <td>99.9 % availability</td>
-<td><strong>design target</strong>, not measured; the free demo has no SLA</td>
+<td><strong>design target</strong>, not measured; the temporary Codespaces demo has no SLA</td>
 </tr>
 </tbody>
 </table>
@@ -1289,7 +1289,7 @@ python scripts/build_docs.py
 <p>RAG, agent and observability teams need to check whether generated claims are supported by source phrases. LLM judges can be costly, slow and inconsistent when inputs are reversed. Generic NLI models often hide direction. Building a reliable serving stack with fallbacks, monitoring and batching is work most product teams do not want to own.</p>
 <h2>2. Product and model role</h2>
 <p>PairSense exposes <code>/v1/nli</code> for one ordered pair, <code>/v1/nli:batch</code> for batches, and <code>/v1/pairs</code> for reversal-aware results with four labels and probabilities. Responses identify the serving tier and whether it degraded. The live demo uses the packaged TF-IDF -&gt; heuristic ladder; on the official dev split, <code>/v1/pairs</code> scores 0.629 weighted F1, 0.910 SoftCons and 0.686 HardCons. The Codespaces host sustained 300 concurrent users at 406.7 req/s, p95 470 ms and 0.07% errors; the fallback drill served 106,971 pairs with no errors.</p>
-<p>The selected research result is the pre-registered hierarchical-run primary <code>ens_nli_dir_llm</code>: 0.8837 weighted F1, 0.9314 SoftCons and 0.9061 HardCons on dev with <code>symmetric_neg</code> decoding. Its NLI and Qwen2.5-1.5B LoRA components use seeds 42/43/44. A separate lex QUICK run scored 0.8777 for <code>ens_plus_rl</code> with one seed and a different decoder, so it is not a controlled comparison. The hierarchical archive contains no serving weights; the research model is not deployed and has no measured serving cost or capacity. The latest shared Quick Tunnel URL failed DNS resolution on 2026-12-19; no public demo URL is currently verified. The local API was started and checked on 127.0.0.1:8001.</p>
+<p>The selected research result is the pre-registered hierarchical-run primary <code>ens_nli_dir_llm</code>: 0.8837 weighted F1, 0.9314 SoftCons and 0.9061 HardCons on dev with <code>symmetric_neg</code> decoding. Its NLI and Qwen2.5-1.5B LoRA components use seeds 42/43/44. A separate lex QUICK run scored 0.8777 for <code>ens_plus_rl</code> with one seed and a different decoder, so it is not a controlled comparison. The hierarchical archive contains no serving weights; the research model is not deployed and has no measured serving cost or capacity. The active Codespaces demo at https://pairsense-ui-demo-4jvjjj6549pq3j5v4-8000.app.github.dev was checked on 2026-12-19; UI, health, readiness, docs and pair inference returned HTTP 200. The Codespace auto-stops after one idle hour and is deleted after 24 hours stopped. The research ensemble weights remain absent from the deployed service.</p>
 <h2>3. Market, alternatives and pricing</h2>
 <p><strong>Beachhead:</strong> developer tools, enterprise search and AI-observability vendors running high-volume RAG or agent products. A working bottom-up estimate assumes 50,000 teams and $200/month average verification spend, or about $120M/year; this is a planning hypothesis, not a measured market study.</p>
 <table>
@@ -1769,29 +1769,17 @@ kubectl -n pairsense scale deploy/pairsense-api --replicas=4
 <p>The service is stateless; scale horizontally. Keep one GPU pod per A10G.</p>
 <hr />
 <h2>4. Live demo and failure drill</h2>
-<h3>4.1 One-command live demo (including the kill switch)</h3>
-<p>The web interface is served from <code>/</code>; <code>/docs</code> is the developer reference. The
-last Quick Tunnel hostname checked on 2026-12-19 did not resolve, and the
-Codespaces fallback has not been verified. Start a new Codespace and tunnel,
-then set <code>BASE_URL</code> to the new HTTPS hostname before running these commands.
-The public inference key is <code>pairsense-demo-2026</code>; the admin token is private.
-For the full
-demo, with the operator's admin token:</p>
-<pre><code class="language-bash">export BASE_URL=&quot;https://&lt;new-quick-tunnel-hostname&gt;&quot;
-export API_KEY=&quot;pairsense-demo-2026&quot;   # public demo key, inference only
-export ADMIN_TOKEN=&quot;&lt;private ADMIN_TOKEN&gt;&quot;
-python scripts/demo.py --base-url &quot;$BASE_URL&quot; \
-  --api-key &quot;$API_KEY&quot; --admin-token &quot;$ADMIN_TOKEN&quot;
+<h3>4.1 Verify the active public demo</h3>
+<p>The active Codespaces demo is <code>https://pairsense-ui-demo-4jvjjj6549pq3j5v4-8000.app.github.dev</code>; its UI is at <code>/</code> and Swagger at <code>/docs</code>. Inference is open without an API key and rate-limited; admin endpoints are disabled on this public instance. The Codespace auto-stops after one idle hour and is deleted after 24 hours stopped. The historical cloud capacity and failure measurements came from a different run and were not repeated for this deployment.</p>
+<pre><code class="language-bash">export BASE_URL=&quot;https://pairsense-ui-demo-4jvjjj6549pq3j5v4-8000.app.github.dev&quot;
+curl -fsS &quot;$BASE_URL/healthz&quot;
+curl -fsS &quot;$BASE_URL/readyz&quot;
+curl -fsS -X POST &quot;$BASE_URL/v1/pairs&quot; \
+  -H 'content-type: application/json' \
+  -d '{&quot;text1&quot;:&quot;a dog is an animal&quot;,&quot;text2&quot;:&quot;an animal is a dog&quot;}'
 </code></pre>
-<p>A public caller can use the same key for the inference endpoints:</p>
-<pre><code class="language-bash">curl -s &quot;$BASE_URL/v1/nli&quot; \
-  -H &quot;X-API-Key: $API_KEY&quot; -H 'content-type: application/json' \
-  -d '{&quot;text1&quot;:&quot;a man is playing a guitar&quot;,&quot;text2&quot;:&quot;a man is playing an instrument&quot;}'
-</code></pre>
-<p>It calls <code>/v1/nli</code>, <code>/v1/pairs</code> and <code>/v1/nli:batch</code>, disables the primary tier,
-shows a <code>degraded=true</code> fallback response, re-enables the primary and prints the
-tier counters. This is the live failure demo; the load-test version follows.</p>
 <h3>4.2 Failure drill (reproducible)</h3>
+<p>Run this only on a protected instance with a separately configured private <code>ADMIN_TOKEN</code>; the public demo above has admin actions disabled.</p>
 <pre><code class="language-bash"># 1. cache off, primary on
 export CACHE_ENABLED=false
 # 2. switch primary off and confirm the tier
