@@ -4,10 +4,10 @@ Codespace: pairsense-ui-demo-4jvjjj6549pq3j5v4 (2 vCPU / 8 GB; auto-stop after 1
 Base URL: https://pairsense-ui-demo-4jvjjj6549pq3j5v4-8000.app.github.dev
 Port visibility: public; `gh codespace ports` confirmed source port 8000
 Web UI `/`: HTTP 200; expected PairSense interface content present
-Health `/healthz`: HTTP 200; status=ok; primary_loaded=true; primary_enabled=true
-Readiness `/readyz`: HTTP 200
+Health `/healthz`: HTTP 200; status=ok; model_version=lex-stage1-cls4-2026-12; primary_loaded=true; primary_enabled=true
+Readiness `/readyz`: HTTP 200; status=ok; primary_loaded=true; tiers=deberta,tfidf,heuristic
 Swagger `/docs`: HTTP 200
-Pair inference `POST /v1/pairs`: HTTP 200; primary TF-IDF tier; degraded=false
+Pair inference `POST /v1/pairs`: HTTP 200; model=deberta-sequence-classifier@deberta_lex_stage1_cls4; model_tier=primary; degraded=false; sample latency=329.89 ms
 Inference authentication: none configured; admin endpoints disabled (ADMIN_TOKEN unset); rate limit 600 requests/minute
-Scope: This live deployment was not re-run through the historical load/failure tests. Research ensemble weights remain absent from the service.
+Scope: The available lex stage-1 checkpoint is running; it is not the final research ensemble. This live deployment was not re-run through the historical load/failure tests. Final ensemble weights remain absent from the service.
 Previous Quick Tunnel URL `https://recent-entry-jenny-maintenance.trycloudflare.com` did not resolve on the initial check; replaced by the public Codespaces port above.

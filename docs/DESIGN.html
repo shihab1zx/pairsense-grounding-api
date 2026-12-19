@@ -65,7 +65,7 @@ strong { color: #12253f; }
 </tr>
 <tr>
 <td><strong>Latest model availability</strong></td>
-<td>Research result only; component weights are not packaged for serving and are not deployed here</td>
+<td>The research ensemble weights are absent; the demo uses the available four-label <code>lex_stage1</code> DeBERTa checkpoint, not the final ensemble</td>
 </tr>
 <tr>
 <td><strong>Artifact (default)</strong></td>
@@ -123,11 +123,11 @@ clearly labelled as <em>modelled</em> numbers, not measured ones.</p>
 The order carries meaning: "a man is playing a guitar" → "a man is playing an
 instrument" is a forward entailment, while the reverse pair is a backward
 entailment. <code>NEGATIVE_OTHER</code> has no official reverse.</p>
-<p>The strongest repeat-seed result in the supplied research snapshot is the
-pre-registered hierarchical-run primary <code>ens_nli_dir_llm</code>. Its official
-metrics use <code>symmetric_neg</code> decoding on all 660 development rows. Its member
-models were trained with seeds 42, 43 and 44; the score is one ensemble over
-those members, not three independent ensemble scores. The lex-run archive has
+<p>The pre-registered primary in the supplied full research snapshot is
+<code>ens_nli_dir_llm</code>. Its official metrics use <code>symmetric_neg</code> decoding on all
+660 development rows. Its directional NLI member averages seeds 42, 43 and 44;
+the Qwen2.5-1.5B LoRA member uses seed 42. The score is one ensemble, not
+three independent ensemble scores. The lex-run archive has
 <code>QUICK=true</code>: its best result <code>ens_plus_rl</code> is a one-seed result using
 <code>reversible_only</code>. Since decoding and run breadth differ, this is not a
 controlled head-to-head comparison. The hierarchical archive contains no
@@ -154,7 +154,7 @@ ladder.</p>
 <td style="text-align: right;"><strong>0.9314</strong></td>
 <td style="text-align: right;"><strong>0.9061</strong></td>
 <td style="text-align: right;"><strong>0.7143</strong></td>
-<td>Full run; 3-seed components</td>
+<td>Full run; NLI seeds 42–44, Qwen seed 42</td>
 </tr>
 <tr>
 <td><code>ens_plus_rl</code> (lex run)</td>
@@ -555,10 +555,13 @@ switch with a shared feature flag so every replica observes it.</p>
 </tr>
 </tbody>
 </table>
-<p>The deployed default configuration starts at the TF-IDF row and falls back to
-the heuristic row. The separate legacy GPU profile starts at DeBERTa and uses
-all three packaged tiers; it is not the selected hierarchical research model. The TF-IDF row is the
-default configuration's <code>/v1/pairs</code> score; raw <code>/v1/nli</code> is
+<p>The packaged default configuration starts at the TF-IDF row and falls back to
+the heuristic row. The live Codespaces demo instead loads the available
+four-label <code>lex_stage1</code> DeBERTa checkpoint, then TF-IDF and the heuristic. It is
+not the final research ensemble and has not been scored on the official dev
+split. The separate legacy GPU profile starts at DeBERTa and uses all three
+packaged tiers; it is not the selected hierarchical research model. The TF-IDF row is the
+default configuration's <code>/v1/pairs</code> baseline; raw <code>/v1/nli</code> is
 0.6253 / 0.8809 / 0.6715. The ladder is intentionally graceful: availability is preserved at every rung,
 and the loss is a quality degradation the caller can see via <code>degraded</code> and
 <code>model_tier</code>. The <code>/readyz</code> endpoint returns <code>200</code> with <code>X-Model-Degraded: 1</code>
@@ -1170,7 +1173,7 @@ failure drill, scale, incident checklist, teardown.</p>
 <td><strong>measured</strong> on the official split</td>
 </tr>
 <tr>
-<td>Latest hierarchical research primary <code>ens_nli_dir_llm</code>: 0.8837 weighted F1, 0.9314 SoftCons, 0.9061 HardCons (<code>symmetric_neg</code>; component seeds 42/43/44; weights not packaged)</td>
+<td>Latest hierarchical research primary <code>ens_nli_dir_llm</code>: 0.8837 weighted F1, 0.9314 SoftCons, 0.9061 HardCons (<code>symmetric_neg</code>; NLI seeds 42/43/44, Qwen seed 42; weights not packaged)</td>
 <td><strong>measured on dev only</strong>; weights absent from the archive and not in the service</td>
 </tr>
 <tr>

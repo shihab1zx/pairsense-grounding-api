@@ -115,7 +115,7 @@ def cover() -> str:
     <b>Runbook</b> &middot; deploy, verify, rollback, teardown</p>
     <p>Selected research primary: <code>ens_nli_dir_llm</code> &middot; dev weighted F1 <b>0.8837</b>
     &middot; SoftCons <b>0.9314</b> &middot; HardCons <b>0.9061</b> &middot; symmetric_neg<br>
-    Deployed demo: TF-IDF &rarr; heuristic &middot; FastAPI + micro-batching + Redis/LRU + fallback ladder</p>
+    Deployed demo: lex-stage1 DeBERTa (CPU) &rarr; TF-IDF &rarr; heuristic &middot; FastAPI + micro-batching + fallback ladder</p>
     <p style="margin-top:26pt">Bonus deployment package &middot; December 2026</p>
   </div>
 </div>

@@ -14,7 +14,7 @@ free account at the time of writing).
 | Browser UI | [https://pairsense-ui-demo-4jvjjj6549pq3j5v4-8000.app.github.dev/](https://pairsense-ui-demo-4jvjjj6549pq3j5v4-8000.app.github.dev/) · [API docs](https://pairsense-ui-demo-4jvjjj6549pq3j5v4-8000.app.github.dev/docs) |
 | Workspace | `pairsense-ui-demo-4jvjjj6549pq3j5v4`, `basicLinux32gb`, West Europe; stops after 1h idle, 24h retention after shutdown |
 | Inference key | Not required on current demo; admin endpoints disabled |
-| Image/runtime | `pairsense/api:cloud`, Python 3.12-slim, TF-IDF -> heuristic, cache off |
+| Image/runtime | `pairsense/api:lex`, Python 3.12-slim, CPU DeBERTa `deberta-sequence-classifier@deberta_lex_stage1_cls4` -> TF-IDF -> heuristic, cache off |
 | External capacity | **300 users max sustained, 406.7 req/s, p95 470 ms, 0.07 % errors** |
 | External fallback drill | **300 users, 467.5 req/s, p95 320 ms, 0 errors, 106,971 heuristic pairs** |
 | Raw evidence | `evidence/loadtest/cloud_capacity/`, `evidence/loadtest/cloud_failure/`, `evidence/cloud/` |
@@ -28,7 +28,9 @@ Inference is open on the demo and rate-limited; admin endpoints stay disabled be
 
 The project root `/` serves the interactive PairSense web UI; `/docs` keeps the
 Swagger/OpenAPI reference. The UI sends requests to the same-origin API, so no
-separate frontend host or CORS setup is needed.
+separate frontend host or CORS setup is needed. The live primary is the available
+four-label lex stage-1 checkpoint; it is not the final research ensemble. See
+[`LEX_MODEL.md`](LEX_MODEL.md) for the exact checkpoint and weight handling.
 
 ## 1. Create the workspace
 

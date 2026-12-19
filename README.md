@@ -7,7 +7,7 @@ and degrades gracefully instead of failing.
 This repository is the **bonus deployment package** for SemEval-2027 Task 2
 (DiCo-NLI), Track 1. It contains a user-facing phrase-pair web app at `/`, the API reference at `/docs`, measured load and failure evidence, a cost model, system design, business plan and operator runbook.
 
-**Latest research result:** `ens_nli_dir_llm` from the hierarchical-gate run, scored with `symmetric_neg`, achieved **0.8837 weighted F1**, **0.9314 SoftCons**, **0.9061 HardCons** and **0.7143 NEG F1** on 660 dev rows. It is the pre-registered primary and combines directional NLI with Qwen2.5-1.5B LoRA components trained with seeds 42/43/44. The lex-run `ens_plus_rl` scored 0.8777 in QUICK single-seed mode under `reversible_only`; this is a useful candidate but not a controlled comparison because decoding and run breadth differ. The hierarchical results archive has no weights, so neither research ensemble is currently packaged or deployed. The live service uses the shipped TF-IDF artifact: raw `/v1/nli` scores 0.6253 / 0.8809 / 0.6715, while `/v1/pairs` with `reversible_only` scores **0.6294 / 0.9097 / 0.6859** on the same official split. Details: [`docs/DESIGN.md`](docs/DESIGN.md), [`evidence/research/latest_research_results.md`](evidence/research/latest_research_results.md).
+**Latest research result:** `ens_nli_dir_llm` from the hierarchical-gate run, scored with `symmetric_neg`, achieved **0.8837 weighted F1**, **0.9314 SoftCons**, **0.9061 HardCons** and **0.7143 NEG F1** on 660 dev rows. It is the pre-registered primary and combines directional NLI predictions averaged over seeds 42/43/44 with Qwen2.5-1.5B LoRA predictions from seed 42. The lex-run `ens_plus_rl` scored 0.8777 in QUICK single-seed mode under `reversible_only`; this is a useful candidate but not a controlled comparison because decoding and run breadth differ. Neither research ensemble's final weights are available in the supplied archives. The live demo now runs the available four-label `lex_stage1` DeBERTa checkpoint; it is not either ensemble, and no official dev score is attributed to this checkpoint. The TF-IDF scores in [`docs/DESIGN.md`](docs/DESIGN.md) are a reproducible baseline, not the current live model's score. Details: [`evidence/research/latest_research_results.md`](evidence/research/latest_research_results.md), [`deploy/codespaces/LEX_MODEL.md`](deploy/codespaces/LEX_MODEL.md).
 
 **Configuration profiles.**
 
@@ -75,12 +75,12 @@ with 0.62 % errors.
 | Source repository | https://github.com/shihab1zx/pairsense-grounding-api |
 | Direct Codespaces URL | https://pairsense-ui-demo-4jvjjj6549pq3j5v4-8000.app.github.dev |
 | Host | GitHub Codespaces `pairsense-ui-demo-4jvjjj6549pq3j5v4`, **2 vCPU / 8 GB RAM / 32 GB**; auto-stop after 1 hour idle, 24-hour retention |
-| Runtime | Python 3.12-slim Docker image; TF-IDF primary -> heuristic fallback; no Redis; cache off |
+| Runtime | Python 3.12-slim Docker image; lex-stage1 DeBERTa primary -> TF-IDF -> heuristic; CPU-only PyTorch; cache off |
 | Inference authentication | No API key required for this demo; admin endpoints disabled |
 | Interactive UI / API docs | [UI](https://pairsense-ui-demo-4jvjjj6549pq3j5v4-8000.app.github.dev/) · [Swagger docs](https://pairsense-ui-demo-4jvjjj6549pq3j5v4-8000.app.github.dev/docs) |
-| Uptime scope | Free Quick Tunnel, no SLA; URL changes if the tunnel or workspace restarts |
+| Uptime scope | Codespaces forwarded port, no SLA; URL may change if the workspace is recreated |
 
-The active Codespaces demo was checked on 2026-12-19: the web UI, `/healthz`, `/readyz`, `/docs` and `/v1/pairs` all returned HTTP 200. It runs the packaged TF-IDF primary with a heuristic fallback; the research ensemble weights are not in this service. Codespaces auto-stops after one idle hour and is deleted after 24 hours stopped. The historical 300-user capacity and fallback measurements were captured on a different service run; this deployment has not been load-tested. Current checks: `evidence/cloud/current_endpoint_check.txt`.
+The active Codespaces demo was checked on 2026-12-19: the web UI, `/healthz`, `/readyz`, `/docs` and `/v1/pairs` all returned HTTP 200. It runs the available lex-stage1 DeBERTa checkpoint, with TF-IDF and heuristic fallbacks; the final research ensemble weights are not in this service. Codespaces auto-stops after one idle hour and is deleted after 24 hours stopped. Historical capacity and fallback measurements used a different service image and do not describe this model deployment. Current checks: `evidence/cloud/current_endpoint_check.txt`.
 
 ```bash
 # Set this after starting a new Quick Tunnel; see deploy/codespaces/README.md.

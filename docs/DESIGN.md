@@ -7,7 +7,7 @@
 | **Service** | `pairsense-api` 1.0.0 |
 | **Web interface** | Responsive phrase-pair explorer at `/`; interactive API reference at `/docs` |
 | **Latest research model** | `ens_nli_dir_llm`: directional NLI + Qwen2.5-1.5B LoRA · weighted F1 0.8837 on dev · `symmetric_neg` |
-| **Latest model availability** | Research result only; component weights are not packaged for serving and are not deployed here |
+| **Latest model availability** | The research ensemble weights are absent; the demo uses the available four-label `lex_stage1` DeBERTa checkpoint, not the final ensemble |
 | **Artifact (default)** | TF-IDF primary, heuristic fallback |
 | **Legacy GPU profile** | DeBERTa-v3-base primary, TF-IDF fallback, lexical last resort; separate from the latest research ensemble |
 | **Deployment** | GitHub Codespaces live demo (2 vCPU / 8 GB; 1-hour idle stop, 24-hour retention); AWS single-VM or multi-AZ Kubernetes production design |
@@ -54,11 +54,11 @@ The order carries meaning: "a man is playing a guitar" → "a man is playing an
 instrument" is a forward entailment, while the reverse pair is a backward
 entailment. `NEGATIVE_OTHER` has no official reverse.
 
-The strongest repeat-seed result in the supplied research snapshot is the
-pre-registered hierarchical-run primary `ens_nli_dir_llm`. Its official
-metrics use `symmetric_neg` decoding on all 660 development rows. Its member
-models were trained with seeds 42, 43 and 44; the score is one ensemble over
-those members, not three independent ensemble scores. The lex-run archive has
+The pre-registered primary in the supplied full research snapshot is
+`ens_nli_dir_llm`. Its official metrics use `symmetric_neg` decoding on all
+660 development rows. Its directional NLI member averages seeds 42, 43 and 44;
+the Qwen2.5-1.5B LoRA member uses seed 42. The score is one ensemble, not
+three independent ensemble scores. The lex-run archive has
 `QUICK=true`: its best result `ens_plus_rl` is a one-seed result using
 `reversible_only`. Since decoding and run breadth differ, this is not a
 controlled head-to-head comparison. The hierarchical archive contains no
@@ -68,7 +68,7 @@ ladder.
 
 | Research candidate | Decoder | Weighted F1 | SoftCons | HardCons | NEG F1 | Evidence scope |
 |---|---|---:|---:|---:|---:|---|
-| **`ens_nli_dir_llm` (pre-registered primary)** | `symmetric_neg` | **0.8837** | **0.9314** | **0.9061** | **0.7143** | Full run; 3-seed components |
+| **`ens_nli_dir_llm` (pre-registered primary)** | `symmetric_neg` | **0.8837** | **0.9314** | **0.9061** | **0.7143** | Full run; NLI seeds 42–44, Qwen seed 42 |
 | `ens_plus_rl` (lex run) | `reversible_only` | 0.8777 | 0.9314 | 0.9061 | 0.6977 | QUICK; seed 42 only |
 | `ens_nli_llm` (lex run) | `reversible_only` | 0.8730 | 0.9097 | 0.8881 | 0.6810 | QUICK; seed 42 only |
 | `ens_hier_joint` | `symmetric_neg` | 0.8724 | 0.9206 | 0.8953 | 0.6842 | Cross-experiment ensemble |
@@ -246,10 +246,13 @@ switch with a shared feature flag so every replica observes it.
 | TF-IDF, `/v1/pairs` (reproduced) | 0.6294 | 0.9097 | 0.6859 | Packaged CPU primary |
 | Lexical heuristic (reproduced) | 0.3901 | 0.3249 | 0.2924 | Packaged fallback |
 
-The deployed default configuration starts at the TF-IDF row and falls back to
-the heuristic row. The separate legacy GPU profile starts at DeBERTa and uses
-all three packaged tiers; it is not the selected hierarchical research model. The TF-IDF row is the
-default configuration's `/v1/pairs` score; raw `/v1/nli` is
+The packaged default configuration starts at the TF-IDF row and falls back to
+the heuristic row. The live Codespaces demo instead loads the available
+four-label `lex_stage1` DeBERTa checkpoint, then TF-IDF and the heuristic. It is
+not the final research ensemble and has not been scored on the official dev
+split. The separate legacy GPU profile starts at DeBERTa and uses all three
+packaged tiers; it is not the selected hierarchical research model. The TF-IDF row is the
+default configuration's `/v1/pairs` baseline; raw `/v1/nli` is
 0.6253 / 0.8809 / 0.6715. The ladder is intentionally graceful: availability is preserved at every rung,
 and the loss is a quality degradation the caller can see via `degraded` and
 `model_tier`. The `/readyz` endpoint returns `200` with `X-Model-Degraded: 1`
@@ -568,7 +571,7 @@ failure drill, scale, incident checklist, teardown.
 |---|---|
 | API endpoints, batching, cache, ladder, kill switch | **measured** locally (pytest + curl) |
 | TF-IDF / heuristic dev quality | **measured** on the official split |
-| Latest hierarchical research primary `ens_nli_dir_llm`: 0.8837 weighted F1, 0.9314 SoftCons, 0.9061 HardCons (`symmetric_neg`; component seeds 42/43/44; weights not packaged) | **measured on dev only**; weights absent from the archive and not in the service |
+| Latest hierarchical research primary `ens_nli_dir_llm`: 0.8837 weighted F1, 0.9314 SoftCons, 0.9061 HardCons (`symmetric_neg`; NLI seeds 42/43/44, Qwen seed 42; weights not packaged) | **measured on dev only**; weights absent from the archive and not in the service |
 | 200 users, 298 req/s, p95 420 ms, 0 % errors | **measured** on a 4-core laptop shared with Locust |
 | 331 req/s with a hot cache | **measured**, same caveat |
 | 21,173 fallback pairs, 0 primary | **measured** during the local failure drill |

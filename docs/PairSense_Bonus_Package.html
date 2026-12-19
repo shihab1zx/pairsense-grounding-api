@@ -51,7 +51,7 @@ strong { color: #12253f; }
     <b>Runbook</b> &middot; deploy, verify, rollback, teardown</p>
     <p>Selected research primary: <code>ens_nli_dir_llm</code> &middot; dev weighted F1 <b>0.8837</b>
     &middot; SoftCons <b>0.9314</b> &middot; HardCons <b>0.9061</b> &middot; symmetric_neg<br>
-    Deployed demo: TF-IDF &rarr; heuristic &middot; FastAPI + micro-batching + Redis/LRU + fallback ladder</p>
+    Deployed demo: lex-stage1 DeBERTa (CPU) &rarr; TF-IDF &rarr; heuristic &middot; FastAPI + micro-batching + fallback ladder</p>
     <p style="margin-top:26pt">Bonus deployment package &middot; December 2026</p>
   </div>
 </div>
@@ -79,7 +79,7 @@ strong { color: #12253f; }
 </tr>
 <tr>
 <td><strong>Latest model availability</strong></td>
-<td>Research result only; component weights are not packaged for serving and are not deployed here</td>
+<td>The research ensemble weights are absent; the demo uses the available four-label <code>lex_stage1</code> DeBERTa checkpoint, not the final ensemble</td>
 </tr>
 <tr>
 <td><strong>Artifact (default)</strong></td>
@@ -137,11 +137,11 @@ clearly labelled as <em>modelled</em> numbers, not measured ones.</p>
 The order carries meaning: "a man is playing a guitar" → "a man is playing an
 instrument" is a forward entailment, while the reverse pair is a backward
 entailment. <code>NEGATIVE_OTHER</code> has no official reverse.</p>
-<p>The strongest repeat-seed result in the supplied research snapshot is the
-pre-registered hierarchical-run primary <code>ens_nli_dir_llm</code>. Its official
-metrics use <code>symmetric_neg</code> decoding on all 660 development rows. Its member
-models were trained with seeds 42, 43 and 44; the score is one ensemble over
-those members, not three independent ensemble scores. The lex-run archive has
+<p>The pre-registered primary in the supplied full research snapshot is
+<code>ens_nli_dir_llm</code>. Its official metrics use <code>symmetric_neg</code> decoding on all
+660 development rows. Its directional NLI member averages seeds 42, 43 and 44;
+the Qwen2.5-1.5B LoRA member uses seed 42. The score is one ensemble, not
+three independent ensemble scores. The lex-run archive has
 <code>QUICK=true</code>: its best result <code>ens_plus_rl</code> is a one-seed result using
 <code>reversible_only</code>. Since decoding and run breadth differ, this is not a
 controlled head-to-head comparison. The hierarchical archive contains no
@@ -168,7 +168,7 @@ ladder.</p>
 <td style="text-align: right;"><strong>0.9314</strong></td>
 <td style="text-align: right;"><strong>0.9061</strong></td>
 <td style="text-align: right;"><strong>0.7143</strong></td>
-<td>Full run; 3-seed components</td>
+<td>Full run; NLI seeds 42–44, Qwen seed 42</td>
 </tr>
 <tr>
 <td><code>ens_plus_rl</code> (lex run)</td>
@@ -569,10 +569,13 @@ switch with a shared feature flag so every replica observes it.</p>
 </tr>
 </tbody>
 </table>
-<p>The deployed default configuration starts at the TF-IDF row and falls back to
-the heuristic row. The separate legacy GPU profile starts at DeBERTa and uses
-all three packaged tiers; it is not the selected hierarchical research model. The TF-IDF row is the
-default configuration's <code>/v1/pairs</code> score; raw <code>/v1/nli</code> is
+<p>The packaged default configuration starts at the TF-IDF row and falls back to
+the heuristic row. The live Codespaces demo instead loads the available
+four-label <code>lex_stage1</code> DeBERTa checkpoint, then TF-IDF and the heuristic. It is
+not the final research ensemble and has not been scored on the official dev
+split. The separate legacy GPU profile starts at DeBERTa and uses all three
+packaged tiers; it is not the selected hierarchical research model. The TF-IDF row is the
+default configuration's <code>/v1/pairs</code> baseline; raw <code>/v1/nli</code> is
 0.6253 / 0.8809 / 0.6715. The ladder is intentionally graceful: availability is preserved at every rung,
 and the loss is a quality degradation the caller can see via <code>degraded</code> and
 <code>model_tier</code>. The <code>/readyz</code> endpoint returns <code>200</code> with <code>X-Model-Degraded: 1</code>
@@ -1184,7 +1187,7 @@ failure drill, scale, incident checklist, teardown.</p>
 <td><strong>measured</strong> on the official split</td>
 </tr>
 <tr>
-<td>Latest hierarchical research primary <code>ens_nli_dir_llm</code>: 0.8837 weighted F1, 0.9314 SoftCons, 0.9061 HardCons (<code>symmetric_neg</code>; component seeds 42/43/44; weights not packaged)</td>
+<td>Latest hierarchical research primary <code>ens_nli_dir_llm</code>: 0.8837 weighted F1, 0.9314 SoftCons, 0.9061 HardCons (<code>symmetric_neg</code>; NLI seeds 42/43/44, Qwen seed 42; weights not packaged)</td>
 <td><strong>measured on dev only</strong>; weights absent from the archive and not in the service</td>
 </tr>
 <tr>
@@ -1288,8 +1291,8 @@ python scripts/build_docs.py
 <h2>1. Customer and problem</h2>
 <p>RAG, agent and observability teams need to check whether generated claims are supported by source phrases. LLM judges can be costly, slow and inconsistent when inputs are reversed. Generic NLI models often hide direction. Building a reliable serving stack with fallbacks, monitoring and batching is work most product teams do not want to own.</p>
 <h2>2. Product and model role</h2>
-<p>PairSense exposes <code>/v1/nli</code> for one ordered pair, <code>/v1/nli:batch</code> for batches, and <code>/v1/pairs</code> for reversal-aware results with four labels and probabilities. Responses identify the serving tier and whether it degraded. The live demo uses the packaged TF-IDF -&gt; heuristic ladder; on the official dev split, <code>/v1/pairs</code> scores 0.629 weighted F1, 0.910 SoftCons and 0.686 HardCons. The Codespaces host sustained 300 concurrent users at 406.7 req/s, p95 470 ms and 0.07% errors; the fallback drill served 106,971 pairs with no errors.</p>
-<p>The selected research result is the pre-registered hierarchical-run primary <code>ens_nli_dir_llm</code>: 0.8837 weighted F1, 0.9314 SoftCons and 0.9061 HardCons on dev with <code>symmetric_neg</code> decoding. Its NLI and Qwen2.5-1.5B LoRA components use seeds 42/43/44. A separate lex QUICK run scored 0.8777 for <code>ens_plus_rl</code> with one seed and a different decoder, so it is not a controlled comparison. The hierarchical archive contains no serving weights; the research model is not deployed and has no measured serving cost or capacity. The active Codespaces demo at https://pairsense-ui-demo-4jvjjj6549pq3j5v4-8000.app.github.dev was checked on 2026-12-19; UI, health, readiness, docs and pair inference returned HTTP 200. The Codespace auto-stops after one idle hour and is deleted after 24 hours stopped. The research ensemble weights remain absent from the deployed service.</p>
+<p>PairSense exposes <code>/v1/nli</code> for one ordered pair, <code>/v1/nli:batch</code> for batches, and <code>/v1/pairs</code> for reversal-aware results with four labels and probabilities. Responses identify the serving tier and whether it degraded. The live demo uses the available four-label <code>lex_stage1</code> DeBERTa checkpoint, with TF-IDF and heuristic fallbacks; it is not the final research ensemble and has no official dev score. Previously measured TF-IDF quality and capacity figures are historical baseline runs and do not measure this deployed model.</p>
+<p>The selected research result is the pre-registered hierarchical-run primary <code>ens_nli_dir_llm</code>: 0.8837 weighted F1, 0.9314 SoftCons and 0.9061 HardCons on dev with <code>symmetric_neg</code> decoding. Its directional NLI predictions average seeds 42/43/44; the Qwen2.5-1.5B LoRA component uses seed 42. A separate lex QUICK run scored 0.8777 for <code>ens_plus_rl</code> with one seed and a different decoder, so it is not a controlled comparison. The supplied archives do not include either ensemble's final serving weights. The active Codespaces demo instead uses the available four-label <code>lex_stage1</code> DeBERTa checkpoint; it has no official dev score attributed to it. The public endpoint at https://pairsense-ui-demo-4jvjjj6549pq3j5v4-8000.app.github.dev was checked on 2026-12-19; UI, health, readiness, docs and pair inference returned HTTP 200. The Codespace auto-stops after one idle hour and is deleted after 24 hours stopped. Historical capacity figures came from an earlier TF-IDF image and do not measure this checkpoint.</p>
 <h2>3. Market, alternatives and pricing</h2>
 <p><strong>Beachhead:</strong> developer tools, enterprise search and AI-observability vendors running high-volume RAG or agent products. A working bottom-up estimate assumes 50,000 teams and $200/month average verification spend, or about $120M/year; this is a planning hypothesis, not a measured market study.</p>
 <table>
@@ -1573,7 +1576,7 @@ python scripts/build_docs.py
 <li><strong>Cloudflare Quick Tunnel:</strong> $0, account-free HTTPS ingress. It is ephemeral, has no SLA, and is not a production load balancer.</li>
 <li><strong>GitHub Actions:</strong> the external Locust runner is free for a public repository. The raw run is retained as a workflow artifact.</li>
 <li><strong>Measured demo cost: $0.00</strong> within the free quota. This path is separate from the AWS Stage A/B/C model above; it is a validation demo, not the production bill.</li>
-<li>The live demo and measured capacity/failure drills serve the packaged TF-IDF -&gt; heuristic ladder, not the selected <code>ens_nli_dir_llm</code> research ensemble.</li>
+<li>The active live demo serves the available <code>lex_stage1</code> DeBERTa checkpoint, not the selected <code>ens_nli_dir_llm</code> ensemble. Historical capacity and failure drills used the TF-IDF -&gt; heuristic ladder and do not measure current-model throughput or cost.</li>
 </ul>
 <h2>Guardrails</h2>
 <ul>
