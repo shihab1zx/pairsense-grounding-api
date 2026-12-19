@@ -12,7 +12,8 @@ COPY src ./src
 RUN pip install --prefix=/install .
 ARG INSTALL_DEBERTA=0
 RUN if [ "$INSTALL_DEBERTA" = "1" ]; then \
-      pip install --prefix=/install "torch>=2.2" "transformers>=4.40,<5" sentencepiece protobuf; \
+      pip install --prefix=/install --index-url https://download.pytorch.org/whl/cpu "torch>=2.2" && \
+      pip install --prefix=/install --index-url https://pypi.org/simple "transformers>=4.40,<5" sentencepiece protobuf; \
     fi
 
 FROM python:3.12-slim AS runtime
