@@ -25,11 +25,12 @@ import time
 import uuid
 from collections import defaultdict, deque
 from contextlib import asynccontextmanager
+from importlib.resources import files as package_files
 from typing import Annotated
 
 import numpy as np
 from fastapi import Depends, FastAPI, Header, HTTPException, Request, Response
-from fastapi.responses import JSONResponse, PlainTextResponse
+from fastapi.responses import HTMLResponse, JSONResponse, PlainTextResponse
 from prometheus_client import CONTENT_TYPE_LATEST, generate_latest
 
 from .batching import Batcher, QueueFull
@@ -515,11 +516,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     @app.get("/", include_in_schema=False)
     async def root():
-        return PlainTextResponse(
-            "PairSense Grounding API\n"
-            f"version {SERVICE_VERSION} | model {settings.model_version}\n"
-            "POST /v1/nli | POST /v1/nli:batch | POST /v1/pairs | GET /healthz /readyz /version\n"
-        )
+        ui = package_files("pairsense").joinpath("static/index.html").read_text(encoding="utf-8")
+        return HTMLResponse(ui)
 
     return app
 

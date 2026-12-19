@@ -5,6 +5,7 @@
 | | |
 |---|---|
 | **Service** | `pairsense-api` 1.0.0 |
+| **Web interface** | Responsive phrase-pair explorer at `/`; interactive API reference at `/docs` |
 | **Latest research model** | `ens_nli_dir_llm`: directional NLI + Qwen2.5-1.5B LoRA · weighted F1 0.8837 on dev · `symmetric_neg` |
 | **Latest model availability** | Research result only; component weights are not packaged for serving and are not deployed here |
 | **Artifact (default)** | TF-IDF primary, heuristic fallback |

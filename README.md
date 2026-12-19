@@ -5,9 +5,7 @@ that decides whether one phrase supports another, enforces reversal consistency,
 and degrades gracefully instead of failing.
 
 This repository is the **bonus deployment package** for SemEval-2027 Task 2
-(DiCo-NLI), Track 1. It contains the live-demo service, measured load and
-failure evidence, a cost model, system design, business plan and operator
-runbook.
+(DiCo-NLI), Track 1. It contains a user-facing phrase-pair web app at `/`, the API reference at `/docs`, measured load and failure evidence, a cost model, system design, business plan and operator runbook.
 
 **Latest research result:** `ens_nli_dir_llm` from the hierarchical-gate run, scored with `symmetric_neg`, achieved **0.8837 weighted F1**, **0.9314 SoftCons**, **0.9061 HardCons** and **0.7143 NEG F1** on 660 dev rows. It is the pre-registered primary and combines directional NLI with Qwen2.5-1.5B LoRA components trained with seeds 42/43/44. The lex-run `ens_plus_rl` scored 0.8777 in QUICK single-seed mode under `reversible_only`; this is a useful candidate but not a controlled comparison because decoding and run breadth differ. The hierarchical results archive has no weights, so neither research ensemble is currently packaged or deployed. The live service uses the shipped TF-IDF artifact: raw `/v1/nli` scores 0.6253 / 0.8809 / 0.6715, while `/v1/pairs` with `reversible_only` scores **0.6294 / 0.9097 / 0.6859** on the same official split. Details: [`docs/DESIGN.md`](docs/DESIGN.md), [`evidence/research/latest_research_results.md`](evidence/research/latest_research_results.md).
 
@@ -32,6 +30,10 @@ runbook.
 > has no production SLA. `docs/DESIGN.md` §12 lists every claim as measured,
 > modelled or design target.
 
+## Try the demo UI
+
+Open the service root (`/`) for the interactive PairSense interface: compare two phrases, inspect both inference directions and class probabilities, and view model tier and latency. Use `/docs` when you need the raw OpenAPI/Swagger reference. The UI calls the same-origin `/v1/pairs` endpoint, checks `/healthz`, and keeps any API key in the current page only.
+
 ## Deliverables
 
 | File | What it is |
@@ -42,6 +44,7 @@ runbook.
 | [`docs/architecture.png`](docs/architecture.png) | Architecture diagram (SVG source alongside) |
 | [`docs/COSTS.md`](docs/COSTS.md) | Generated cost model and unit economics |
 | [`docs/RUNBOOK.md`](docs/RUNBOOK.md) | Deploy, verify, scale, failure drill, incident, teardown |
+| `src/pairsense/static/index.html` | Responsive user-facing demo UI served at `/` |
 | [`evidence/`](evidence/) | Raw Locust CSVs, summaries, Prometheus deltas, dashboards |
 | [`research/dico_nli_task2_track1.ipynb`](research/dico_nli_task2_track1.ipynb) | Selected hierarchical-gate Track 1 notebook |
 | [`evidence/research/latest_research_results.md`](evidence/research/latest_research_results.md) | Comparison, decoding caveats and serving status |

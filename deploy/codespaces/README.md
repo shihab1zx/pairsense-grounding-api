@@ -33,6 +33,10 @@ service check and current external endpoint status are recorded in
 > tunnel restarts, and neither has an uptime SLA. Use `deploy/vm/` or
 > `deploy/k8s/` for the production design.
 
+The project root `/` serves the interactive PairSense web UI; `/docs` keeps the
+Swagger/OpenAPI reference. The UI sends requests to the same-origin API, so no
+separate frontend host or CORS setup is needed.
+
 ## 1. Create the workspace
 
 ```bash

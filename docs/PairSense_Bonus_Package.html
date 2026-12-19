@@ -70,6 +70,10 @@ strong { color: #12253f; }
 <td><code>pairsense-api</code> 1.0.0</td>
 </tr>
 <tr>
+<td><strong>Web interface</strong></td>
+<td>Responsive phrase-pair explorer at <code>/</code>; interactive API reference at <code>/docs</code></td>
+</tr>
+<tr>
 <td><strong>Latest research model</strong></td>
 <td><code>ens_nli_dir_llm</code>: directional NLI + Qwen2.5-1.5B LoRA · weighted F1 0.8837 on dev · <code>symmetric_neg</code></td>
 </tr>
@@ -1766,7 +1770,8 @@ kubectl -n pairsense scale deploy/pairsense-api --replicas=4
 <hr />
 <h2>4. Live demo and failure drill</h2>
 <h3>4.1 One-command live demo (including the kill switch)</h3>
-<p>The last Quick Tunnel hostname checked on 2026-12-19 did not resolve, and the
+<p>The web interface is served from <code>/</code>; <code>/docs</code> is the developer reference. The
+last Quick Tunnel hostname checked on 2026-12-19 did not resolve, and the
 Codespaces fallback has not been verified. Start a new Codespace and tunnel,
 then set <code>BASE_URL</code> to the new HTTPS hostname before running these commands.
 The public inference key is <code>pairsense-demo-2026</code>; the admin token is private.

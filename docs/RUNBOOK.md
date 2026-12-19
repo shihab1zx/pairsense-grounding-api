@@ -213,7 +213,8 @@ The service is stateless; scale horizontally. Keep one GPU pod per A10G.
 
 ### 4.1 One-command live demo (including the kill switch)
 
-The last Quick Tunnel hostname checked on 2026-12-19 did not resolve, and the
+The web interface is served from `/`; `/docs` is the developer reference. The
+last Quick Tunnel hostname checked on 2026-12-19 did not resolve, and the
 Codespaces fallback has not been verified. Start a new Codespace and tunnel,
 then set `BASE_URL` to the new HTTPS hostname before running these commands.
 The public inference key is `pairsense-demo-2026`; the admin token is private.
