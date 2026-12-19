@@ -133,7 +133,7 @@ class DebertaTier(Tier):
         self.model = AutoModelForSequenceClassification.from_pretrained(str(path)).to(self.device).eval()
         if int(self.model.config.num_labels) != len(LABELS):
             raise ValueError(f"checkpoint has {self.model.config.num_labels} labels, expected {len(LABELS)}")
-        self.model_id = f"deberta-v3-base-cons-l1.0@{path.name}"
+        self.model_id = f"deberta-sequence-classifier@{path.name}"
         self.path = path
         self._amp = self.device.type == "cuda" and os.getenv("AMP", "1") != "0"
 
