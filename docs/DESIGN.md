@@ -5,12 +5,12 @@
 | | |
 |---|---|
 | **Service** | `pairsense-api` 1.0.0 |
-| **Latest research model** | `ens_nli_llm`: NLI DeBERTa heads + Qwen2.5-1.5B LoRA · weighted F1 0.8740 on dev · `reversible_only` |
-| **Latest model availability** | Research result only; weights are not present in the supplied results archive and are not deployed here |
+| **Latest research model** | `ens_nli_dir_llm`: directional NLI + Qwen2.5-1.5B LoRA · weighted F1 0.8837 on dev · `symmetric_neg` |
+| **Latest model availability** | Research result only; component weights are not packaged for serving and are not deployed here |
 | **Artifact (default)** | TF-IDF primary, heuristic fallback |
 | **Legacy GPU profile** | DeBERTa-v3-base primary, TF-IDF fallback, lexical last resort; separate from the latest research ensemble |
 | **Deployment** | Free GitHub Codespaces live demo (measured); AWS single-VM or multi-AZ Kubernetes production design |
-| **Live demo** | `https://statistics-technical-refinance-pcs.trycloudflare.com` (HTTP 200 checked 2026-12-13; temporary free tunnel) |
+| **Live demo** | No active public URL verified (latest shared Quick Tunnel hostname failed DNS resolution on 2026-12-19; see `evidence/cloud/current_endpoint_check.txt`) |
 | **SLO** | p95 ≤ 500 ms, error rate < 1 %, 99.9 % monthly availability target |
 | **Evidence** | Raw Locust CSVs, dashboards, failure drill, cost model (this repository) |
 
@@ -53,25 +53,31 @@ The order carries meaning: "a man is playing a guitar" → "a man is playing an
 instrument" is a forward entailment, while the reverse pair is a backward
 entailment. `NEGATIVE_OTHER` has no official reverse.
 
-The latest research selection is `ens_nli_llm`: the NLI-pretrained DeBERTa
-four-way and directional heads averaged with a Qwen2.5-1.5B LoRA member. Its
-official development metrics below use `reversible_only` decoding on 660 rows
-(277 reversible pairs). This result is from the supplied 2026-12-13 results
-archive; it is **not the model currently deployed**. The archive contains no
-model weights. The public service and all capacity/failure measurements still
-use the packaged TF-IDF -> heuristic ladder.
+The strongest repeat-seed result in the supplied research snapshot is the
+pre-registered hierarchical-run primary `ens_nli_dir_llm`. Its official
+metrics use `symmetric_neg` decoding on all 660 development rows. Its member
+models were trained with seeds 42, 43 and 44; the score is one ensemble over
+those members, not three independent ensemble scores. The lex-run archive has
+`QUICK=true`: its best result `ens_plus_rl` is a one-seed result using
+`reversible_only`. Since decoding and run breadth differ, this is not a
+controlled head-to-head comparison. The hierarchical archive contains no
+model weights, so research results are not deployed; all API capacity and
+failure measurements still apply only to the packaged TF-IDF -> heuristic
+ladder.
 
-| Research candidate | Weighted F1 | SoftCons | HardCons | NEG F1 | Seeds |
-|---|---:|---:|---:|---:|---:|
-| **`ens_nli_llm` (primary)** | **0.8740** | 0.9170 | **0.8917** | 0.6900 | 3 LoRA member seeds |
-| `ens_nli_llm7b` | 0.8720 | 0.9170 | 0.8953 | 0.6726 | 1 |
-| `ens_nli_base` | 0.8573 | **0.9242** | 0.8773 | **0.6906** | 5 per-head seeds |
+| Research candidate | Decoder | Weighted F1 | SoftCons | HardCons | NEG F1 | Evidence scope |
+|---|---|---:|---:|---:|---:|---|
+| **`ens_nli_dir_llm` (pre-registered primary)** | `symmetric_neg` | **0.8837** | **0.9314** | **0.9061** | **0.7143** | Full run; 3-seed components |
+| `ens_plus_rl` (lex run) | `reversible_only` | 0.8777 | 0.9314 | 0.9061 | 0.6977 | QUICK; seed 42 only |
+| `ens_nli_llm` (lex run) | `reversible_only` | 0.8730 | 0.9097 | 0.8881 | 0.6810 | QUICK; seed 42 only |
+| `ens_hier_joint` | `symmetric_neg` | 0.8724 | 0.9206 | 0.8953 | 0.6842 | Cross-experiment ensemble |
+| `ens_hier_gate` | `symmetric_neg` | 0.8697 | 0.9170 | 0.8917 | 0.6783 | Cross-experiment ensemble |
 
-The pre-registered paired bootstrap over dev pair groups favors `ens_nli_llm`
-over `ens_nli_base` by +0.0170 weighted F1 (95% CI [+0.0020, +0.0339],
-`P_better=0.989`). The 7B ensemble does not replace it: versus `ens_nli_llm`,
-the gain is -0.0019 (95% CI [-0.0134, +0.0099], `P_better=0.357`). Full
-summary: `evidence/research/latest_research_results.md`.
+`symmetric_neg` assumes `NEGATIVE_OTHER` is self-reversing for decoding; it is
+an experimental assumption, not an organizer-defined reverse mapping. Keep
+this distinction explicit and do not treat consistency scores across decoders
+as directly comparable. Full snapshot and archive links are in
+`evidence/research/latest_research_results.md`.
 
 | Actually packaged / served model | Weighted F1 | SoftCons | HardCons |
 |---|---:|---:|---:|
@@ -235,13 +241,13 @@ switch with a shared feature flag so every replica observes it.
 
 | Model / tier | Weighted F1 | SoftCons | HardCons | Runtime status |
 |---|---:|---:|---:|---|
-| `ens_nli_llm` latest research result | 0.8740 | 0.9170 | 0.8917 | Not packaged or deployed; inference cost unmeasured |
+| `ens_nli_dir_llm` selected research result (`symmetric_neg`) | 0.8837 | 0.9314 | 0.9061 | Weights not packaged or deployed; inference cost unmeasured |
 | TF-IDF, `/v1/pairs` (reproduced) | 0.6294 | 0.9097 | 0.6859 | Packaged CPU primary |
 | Lexical heuristic (reproduced) | 0.3901 | 0.3249 | 0.2924 | Packaged fallback |
 
 The deployed default configuration starts at the TF-IDF row and falls back to
 the heuristic row. The separate legacy GPU profile starts at DeBERTa and uses
-all three packaged tiers; it is not `ens_nli_llm`. The TF-IDF row is the
+all three packaged tiers; it is not the selected hierarchical research model. The TF-IDF row is the
 default configuration's `/v1/pairs` score; raw `/v1/nli` is
 0.6253 / 0.8809 / 0.6715. The ladder is intentionally graceful: availability is preserved at every rung,
 and the loss is a quality degradation the caller can see via `degraded` and
@@ -528,9 +534,9 @@ are recommendations in this design, not evidence that an AWS Budget was
 created; the measured demo used free GitHub Codespaces quota.
 
 The AWS GPU unit-cost figures assume the legacy single-DeBERTa profile. They do
-not include the latest `ens_nli_llm` Qwen + DeBERTa research ensemble. Its
-weights are unavailable in the supplied archive, so its service throughput and
-cost per 1,000 requests have not been measured or priced.
+not include the selected hierarchical NLI + Qwen2.5-1.5B LoRA research ensemble.
+Its weights are unavailable in the supplied archive, so its service throughput
+and cost per 1,000 requests have not been measured or priced.
 
 ---
 
@@ -561,7 +567,7 @@ failure drill, scale, incident checklist, teardown.
 |---|---|
 | API endpoints, batching, cache, ladder, kill switch | **measured** locally (pytest + curl) |
 | TF-IDF / heuristic dev quality | **measured** on the official split |
-| Latest notebook research selection `ens_nli_llm`: 0.8740 weighted F1, 0.9170 SoftCons, 0.8917 HardCons | **measured on dev only**; weights absent from the archive and not in the service |
+| Latest hierarchical research primary `ens_nli_dir_llm`: 0.8837 weighted F1, 0.9314 SoftCons, 0.9061 HardCons (`symmetric_neg`; component seeds 42/43/44; weights not packaged) | **measured on dev only**; weights absent from the archive and not in the service |
 | 200 users, 298 req/s, p95 420 ms, 0 % errors | **measured** on a 4-core laptop shared with Locust |
 | 331 req/s with a hot cache | **measured**, same caveat |
 | 21,173 fallback pairs, 0 primary | **measured** during the local failure drill |

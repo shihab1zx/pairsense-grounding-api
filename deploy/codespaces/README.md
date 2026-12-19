@@ -6,11 +6,11 @@ forwarded-port URL) provides HTTPS. It needs **no cloud account, card, or paid
 plan**; it consumes the personal Codespaces quota (120 core-hours/month for a
 free account at the time of writing).
 
-## Codespaces deployment and current endpoint (2026-12-13)
+## Codespaces deployment and endpoint status (checked 2026-12-19)
 
 | | |
 |---|---|
-| Last verified public HTTPS URL | **https://statistics-technical-refinance-pcs.trycloudflare.com** (HTTP 200 on 2026-12-13; temporary) |
+| Last checked Quick Tunnel URL | `recent-entry-jenny-maintenance.trycloudflare.com` (DNS did not resolve on 2026-12-19; no active public URL verified) |
 | Direct Codespaces fallback | https://pairsense-demo-7v5vvvw6qj6rfw6vr-8000.app.github.dev |
 | Workspace | `pairsense-demo-7v5vvvw6qj6rfw6vr`, `basicLinux32gb`, West Europe |
 | Public demo key | `pairsense-demo-2026` (inference only; public, demo-only) |
@@ -20,14 +20,13 @@ free account at the time of writing).
 | Raw evidence | `evidence/loadtest/cloud_capacity/`, `evidence/loadtest/cloud_failure/`, `evidence/cloud/` |
 
 The public key is deliberately not the admin token: callers can run inference,
-but only the operator can use the kill switch. The direct Codespaces URL is a
-fallback with a lower edge rate limit; the Cloudflare URL is the measured public
-edge. Both disappear when the workspace/tunnel is deleted. The 300-user
-capacity and failure measurements were captured on the previous tunnel hostname
-(`recent-entry-jenny-maintenance.trycloudflare.com`); issuing a new Quick Tunnel
-URL does not repeat those load tests. `evidence/cloud/current_endpoint_check.txt`
-verifies only health, interactive docs, OpenAPI and the currently deployed
-TF-IDF -> heuristic tiers.
+but only the operator can use the kill switch. The 300-user capacity and failure
+measurements are historical runs captured on the previous tunnel. They remain
+valid for that captured run but do not prove a current endpoint exists. On
+2026-12-19 the latest shared Quick Tunnel hostname did not resolve; a new
+Codespace and tunnel must be started before sharing a public demo URL. The local
+service check and current external endpoint status are recorded in
+`evidence/cloud/current_endpoint_check.txt`.
 
 > **Scope:** this is a temporary demo, not the production topology. The
 > Codespace is a development machine, the Quick Tunnel URL changes when the

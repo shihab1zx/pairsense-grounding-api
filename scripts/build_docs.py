@@ -113,8 +113,8 @@ def cover() -> str:
     <p><b>System design</b> &middot; architecture, resilience, load test, failure drill, cost model<br>
     <b>Business plan</b> &middot; product, market, pricing, milestones, ask<br>
     <b>Runbook</b> &middot; deploy, verify, rollback, teardown</p>
-    <p>Latest research: <code>ens_nli_llm</code> &middot; dev weighted F1 <b>0.8740</b>
-    &middot; SoftCons <b>0.9170</b> &middot; weights not included in this package<br>
+    <p>Selected research primary: <code>ens_nli_dir_llm</code> &middot; dev weighted F1 <b>0.8837</b>
+    &middot; SoftCons <b>0.9314</b> &middot; HardCons <b>0.9061</b> &middot; symmetric_neg<br>
     Deployed demo: TF-IDF &rarr; heuristic &middot; FastAPI + micro-batching + Redis/LRU + fallback ladder</p>
     <p style="margin-top:26pt">Bonus deployment package &middot; December 2026</p>
   </div>

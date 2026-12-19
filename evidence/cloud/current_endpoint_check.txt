@@ -1,8 +1,11 @@
 Current endpoint check
-Checked: 2026-12-13 (Africa/Cairo)
-Base URL: https://statistics-technical-refinance-pcs.trycloudflare.com
-Health: HTTP 200; {"status":"ok","service_version":"1.0.0","model_version":"track1-cons-l1.0-2026-12","primary_loaded":true,"primary_enabled":true,"redis":false,"labels":["EQUIVALENCE","FORWARD_ENTAILMENT","BACKWARD_ENTAILMENT","NEGATIVE_OTHER"]}
-Interactive docs: HTTP 200
-OpenAPI: HTTP 200; /v1/pairs present=True
-Version: HTTP 200; deployed tiers=tfidf, heuristic; primary_loaded=True; model_version=track1-cons-l1.0-2026-12
-Limit: Cloudflare Quick Tunnel host is temporary and may change whenever the tunnel restarts.
+Checked: 2026-12-19 (UTC)
+Previously issued Quick Tunnel URL: https://recent-entry-jenny-maintenance.trycloudflare.com
+External status: DNS resolution failed (No such host is known); no public endpoint currently verified.
+Previous check (historical): https://statistics-technical-refinance-pcs.trycloudflare.com returned HTTP 200 on 2026-12-13; see archived check details in git history.
+Local service: http://127.0.0.1:8001
+Health: HTTP 200; status=ok; service_version=1.0.0; primary_loaded=true; primary_enabled=true.
+Readiness: HTTP 200; status=ok; tiers=tfidf, heuristic; cache=memory.
+Interactive docs: HTTP 200.
+POST /v1/pairs: HTTP 200; reversible_only; primary TF-IDF tier; degraded=false.
+Scope: Local process only. This is not a public live deployment or a cloud re-deployment.

@@ -12,7 +12,7 @@ RAG, agent and observability teams need to check whether generated claims are su
 
 PairSense exposes `/v1/nli` for one ordered pair, `/v1/nli:batch` for batches, and `/v1/pairs` for reversal-aware results with four labels and probabilities. Responses identify the serving tier and whether it degraded. The live demo uses the packaged TF-IDF -> heuristic ladder; on the official dev split, `/v1/pairs` scores 0.629 weighted F1, 0.910 SoftCons and 0.686 HardCons. The Codespaces host sustained 300 concurrent users at 406.7 req/s, p95 470 ms and 0.07% errors; the fallback drill served 106,971 pairs with no errors.
 
-The latest research selection, `ens_nli_llm` (NLI DeBERTa heads plus Qwen2.5-1.5B LoRA), scored 0.874 weighted F1 on dev and met its pre-registered comparison rule. Its weights are absent from the supplied archive, so it is not deployed and has no measured serving cost or capacity. The latest issued [demo docs](https://statistics-technical-refinance-pcs.trycloudflare.com/docs) were health-checked on 2026-12-13; Quick Tunnel URLs are temporary.
+The selected research result is the pre-registered hierarchical-run primary `ens_nli_dir_llm`: 0.8837 weighted F1, 0.9314 SoftCons and 0.9061 HardCons on dev with `symmetric_neg` decoding. Its NLI and Qwen2.5-1.5B LoRA components use seeds 42/43/44. A separate lex QUICK run scored 0.8777 for `ens_plus_rl` with one seed and a different decoder, so it is not a controlled comparison. The hierarchical archive contains no serving weights; the research model is not deployed and has no measured serving cost or capacity. The latest shared Quick Tunnel URL failed DNS resolution on 2026-12-19; no public demo URL is currently verified. The local API was started and checked on 127.0.0.1:8001.
 
 ## 3. Market, alternatives and pricing
 
@@ -32,7 +32,7 @@ The latest research selection, `ens_nli_llm` (NLI DeBERTa heads plus Qwen2.5-1.5
 | Growth | $299/month | 2M/month | $0.10/1k |
 | Enterprise | from $1,500/month | 20M + SLA + VPC | Custom |
 
-The AWS estimate for the **legacy single-DeBERTa GPU path** is $0.008–$0.012 per 1,000 requests at planning load, versus $0.10–$0.20 list pricing. It uses estimated GPU throughput and AWS list prices; it is not a measured unit cost for `ens_nli_llm`. The latest ensemble must be deployed and load-tested before quoting its cost or margin.
+The AWS estimate for the **legacy single-DeBERTa GPU path** is $0.008–$0.012 per 1,000 requests at planning load, versus $0.10–$0.20 list pricing. It uses estimated GPU throughput and AWS list prices; it is not a measured unit cost for `ens_nli_dir_llm`. The selected hierarchical ensemble must be deployed and load-tested before quoting its cost or margin.
 
 ## 4. Go-to-market and viability
 

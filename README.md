@@ -9,15 +9,7 @@ This repository is the **bonus deployment package** for SemEval-2027 Task 2
 failure evidence, a cost model, system design, business plan and operator
 runbook.
 
-**Latest research result:** `ens_nli_llm` (NLI DeBERTa heads + Qwen2.5-1.5B
-LoRA), `reversible_only` decoding · official dev weighted F1 **0.8740**,
-SoftCons **0.9170**, HardCons **0.8917**. The result archive contains no model
-weights, so this research ensemble is **not packaged or deployed**. The live
-service uses the shipped TF-IDF artifact: raw `/v1/nli` scores 0.6253 / 0.8809 /
-0.6715, while `/v1/pairs` with `reversible_only` scores **0.6294 / 0.9097 /
-0.6859** on the same official split. Details and bootstrap evidence are in
-[`docs/DESIGN.md`](docs/DESIGN.md) and
-[`evidence/research/latest_research_results.md`](evidence/research/latest_research_results.md).
+**Latest research result:** `ens_nli_dir_llm` from the hierarchical-gate run, scored with `symmetric_neg`, achieved **0.8837 weighted F1**, **0.9314 SoftCons**, **0.9061 HardCons** and **0.7143 NEG F1** on 660 dev rows. It is the pre-registered primary and combines directional NLI with Qwen2.5-1.5B LoRA components trained with seeds 42/43/44. The lex-run `ens_plus_rl` scored 0.8777 in QUICK single-seed mode under `reversible_only`; this is a useful candidate but not a controlled comparison because decoding and run breadth differ. The hierarchical results archive has no weights, so neither research ensemble is currently packaged or deployed. The live service uses the shipped TF-IDF artifact: raw `/v1/nli` scores 0.6253 / 0.8809 / 0.6715, while `/v1/pairs` with `reversible_only` scores **0.6294 / 0.9097 / 0.6859** on the same official split. Details: [`docs/DESIGN.md`](docs/DESIGN.md), [`evidence/research/latest_research_results.md`](evidence/research/latest_research_results.md).
 
 **Configuration profiles.**
 
@@ -51,9 +43,9 @@ service uses the shipped TF-IDF artifact: raw `/v1/nli` scores 0.6253 / 0.8809 /
 | [`docs/COSTS.md`](docs/COSTS.md) | Generated cost model and unit economics |
 | [`docs/RUNBOOK.md`](docs/RUNBOOK.md) | Deploy, verify, scale, failure drill, incident, teardown |
 | [`evidence/`](evidence/) | Raw Locust CSVs, summaries, Prometheus deltas, dashboards |
-| [`research/dico_nli_task2_track1.ipynb`](research/dico_nli_task2_track1.ipynb) | Latest Track 1 research notebook |
-| [`evidence/research/latest_research_results.md`](evidence/research/latest_research_results.md) | Latest metrics and paired-bootstrap decisions |
-| [`evidence/research/dico_nli_results_20261213_154034.zip`](evidence/research/dico_nli_results_20261213_154034.zip) | Source results archive (Git LFS; no model weights) |
+| [`research/dico_nli_task2_track1.ipynb`](research/dico_nli_task2_track1.ipynb) | Selected hierarchical-gate Track 1 notebook |
+| [`evidence/research/latest_research_results.md`](evidence/research/latest_research_results.md) | Comparison, decoding caveats and serving status |
+| [`evidence/research/dico_nli_results_20261219_011051.zip`](evidence/research/dico_nli_results_20261219_011051.zip) | Selected hierarchical-gate result archive; predictions and metadata, no model weights |
 
 ## Headline results (measured)
 
@@ -76,29 +68,34 @@ with 0.62 % errors.
 
 | | |
 |---|---|
-| **Public HTTPS base URL** | **https://statistics-technical-refinance-pcs.trycloudflare.com** (checked 2026-12-13; temporary) |
+| **Public HTTPS base URL** | **No active public URL** (latest Quick Tunnel URL checked 2026-12-19; DNS name no longer resolves) |
 | Source repository | https://github.com/shihab1zx/pairsense-grounding-api |
 | Direct Codespaces URL | https://pairsense-demo-7v5vvvw6qj6rfw6vr-8000.app.github.dev |
 | Host | GitHub Codespaces, West Europe, **2 vCPU / 8 GB RAM / 32 GB** |
 | Runtime | Python 3.12-slim Docker image; TF-IDF primary -> heuristic fallback; no Redis; cache off |
 | Demo API key | `pairsense-demo-2026` (public, demo-only; revoked when the demo is deleted) |
-| Interactive docs | https://statistics-technical-refinance-pcs.trycloudflare.com/docs |
+| Interactive docs | Unavailable until a new tunnel is issued |
 | Uptime scope | Free Quick Tunnel, no SLA; URL changes if the tunnel or workspace restarts |
 
-The latest endpoint check confirms that this URL serves the packaged TF-IDF ->
-heuristic profile (`/healthz`, `/docs` and `/openapi.json` returned HTTP 200).
+Historical endpoint checks from 2026-12-13 verified the packaged TF-IDF ->
+heuristic profile. On 2026-12-19 the latest shared Quick Tunnel hostname did not
+resolve; there is no currently verified public URL. See
+`evidence/cloud/current_endpoint_check.txt` for the latest status. The local
+service can be started with `python -m uvicorn pairsense.app:app --host 127.0.0.1 --port 8000`.
 The 300-user capacity and fallback measurements were captured on the previous
 tunnel hostname; issuing this new hostname does not repeat those load tests.
 
 ```bash
-curl -s https://statistics-technical-refinance-pcs.trycloudflare.com/v1/nli \
+# Set this after starting a new Quick Tunnel; see deploy/codespaces/README.md.
+export BASE_URL="https://<new-quick-tunnel-hostname>"
+curl -s "$BASE_URL/v1/nli" \
   -H 'X-API-Key: pairsense-demo-2026' \
   -H 'content-type: application/json' \
   -d '{"text1":"a man is playing a guitar",
        "text2":"a man is playing an instrument"}'
 ```
 
-The cloud URL is deliberately temporary and uses free infrastructure: GitHub
+The historical cloud URL was temporary and used free infrastructure: GitHub
 Codespaces consumes the personal core-hour quota and the Cloudflare Quick Tunnel
 and public-repository Actions run cost $0. No card, subscription or paid upgrade
 was used. The measured cloud capacity is **300 concurrent users, 406.7 req/s,
@@ -252,7 +249,7 @@ The deployed cloud run used the manual **Cloud load test** workflow (`.github/wo
 ```bash
 gh workflow run loadtest-cloud.yml \
   -R shihab1zx/pairsense-grounding-api \
-  -f mode=capacity -f host=https://statistics-technical-refinance-pcs.trycloudflare.com \
+  -f mode=capacity -f host="$BASE_URL" \
   -f users='5 10 20 30 50 75 100 150 200 250 300 350 400 450 500' \
   -f duration=45 -f tag=cloud
 ```

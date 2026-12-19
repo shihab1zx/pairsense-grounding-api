@@ -57,11 +57,11 @@ strong { color: #12253f; }
 </tr>
 <tr>
 <td><strong>Latest research model</strong></td>
-<td><code>ens_nli_llm</code>: NLI DeBERTa heads + Qwen2.5-1.5B LoRA · weighted F1 0.8740 on dev · <code>reversible_only</code></td>
+<td><code>ens_nli_dir_llm</code>: directional NLI + Qwen2.5-1.5B LoRA · weighted F1 0.8837 on dev · <code>symmetric_neg</code></td>
 </tr>
 <tr>
 <td><strong>Latest model availability</strong></td>
-<td>Research result only; weights are not present in the supplied results archive and are not deployed here</td>
+<td>Research result only; component weights are not packaged for serving and are not deployed here</td>
 </tr>
 <tr>
 <td><strong>Artifact (default)</strong></td>
@@ -77,7 +77,7 @@ strong { color: #12253f; }
 </tr>
 <tr>
 <td><strong>Live demo</strong></td>
-<td><code>https://statistics-technical-refinance-pcs.trycloudflare.com</code> (HTTP 200 checked 2026-12-13; temporary free tunnel)</td>
+<td>No active public URL verified (latest shared Quick Tunnel hostname failed DNS resolution on 2026-12-19; see <code>evidence/cloud/current_endpoint_check.txt</code>)</td>
 </tr>
 <tr>
 <td><strong>SLO</strong></td>
@@ -119,56 +119,82 @@ clearly labelled as <em>modelled</em> numbers, not measured ones.</p>
 The order carries meaning: "a man is playing a guitar" → "a man is playing an
 instrument" is a forward entailment, while the reverse pair is a backward
 entailment. <code>NEGATIVE_OTHER</code> has no official reverse.</p>
-<p>The latest research selection is <code>ens_nli_llm</code>: the NLI-pretrained DeBERTa
-four-way and directional heads averaged with a Qwen2.5-1.5B LoRA member. Its
-official development metrics below use <code>reversible_only</code> decoding on 660 rows
-(277 reversible pairs). This result is from the supplied 2026-12-13 results
-archive; it is <strong>not the model currently deployed</strong>. The archive contains no
-model weights. The public service and all capacity/failure measurements still
-use the packaged TF-IDF -&gt; heuristic ladder.</p>
+<p>The strongest repeat-seed result in the supplied research snapshot is the
+pre-registered hierarchical-run primary <code>ens_nli_dir_llm</code>. Its official
+metrics use <code>symmetric_neg</code> decoding on all 660 development rows. Its member
+models were trained with seeds 42, 43 and 44; the score is one ensemble over
+those members, not three independent ensemble scores. The lex-run archive has
+<code>QUICK=true</code>: its best result <code>ens_plus_rl</code> is a one-seed result using
+<code>reversible_only</code>. Since decoding and run breadth differ, this is not a
+controlled head-to-head comparison. The hierarchical archive contains no
+model weights, so research results are not deployed; all API capacity and
+failure measurements still apply only to the packaged TF-IDF -&gt; heuristic
+ladder.</p>
 <table>
 <thead>
 <tr>
 <th>Research candidate</th>
+<th>Decoder</th>
 <th style="text-align: right;">Weighted F1</th>
 <th style="text-align: right;">SoftCons</th>
 <th style="text-align: right;">HardCons</th>
 <th style="text-align: right;">NEG F1</th>
-<th style="text-align: right;">Seeds</th>
+<th>Evidence scope</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><strong><code>ens_nli_llm</code> (primary)</strong></td>
-<td style="text-align: right;"><strong>0.8740</strong></td>
-<td style="text-align: right;">0.9170</td>
-<td style="text-align: right;"><strong>0.8917</strong></td>
-<td style="text-align: right;">0.6900</td>
-<td style="text-align: right;">3 LoRA member seeds</td>
+<td><strong><code>ens_nli_dir_llm</code> (pre-registered primary)</strong></td>
+<td><code>symmetric_neg</code></td>
+<td style="text-align: right;"><strong>0.8837</strong></td>
+<td style="text-align: right;"><strong>0.9314</strong></td>
+<td style="text-align: right;"><strong>0.9061</strong></td>
+<td style="text-align: right;"><strong>0.7143</strong></td>
+<td>Full run; 3-seed components</td>
 </tr>
 <tr>
-<td><code>ens_nli_llm7b</code></td>
-<td style="text-align: right;">0.8720</td>
-<td style="text-align: right;">0.9170</td>
+<td><code>ens_plus_rl</code> (lex run)</td>
+<td><code>reversible_only</code></td>
+<td style="text-align: right;">0.8777</td>
+<td style="text-align: right;">0.9314</td>
+<td style="text-align: right;">0.9061</td>
+<td style="text-align: right;">0.6977</td>
+<td>QUICK; seed 42 only</td>
+</tr>
+<tr>
+<td><code>ens_nli_llm</code> (lex run)</td>
+<td><code>reversible_only</code></td>
+<td style="text-align: right;">0.8730</td>
+<td style="text-align: right;">0.9097</td>
+<td style="text-align: right;">0.8881</td>
+<td style="text-align: right;">0.6810</td>
+<td>QUICK; seed 42 only</td>
+</tr>
+<tr>
+<td><code>ens_hier_joint</code></td>
+<td><code>symmetric_neg</code></td>
+<td style="text-align: right;">0.8724</td>
+<td style="text-align: right;">0.9206</td>
 <td style="text-align: right;">0.8953</td>
-<td style="text-align: right;">0.6726</td>
-<td style="text-align: right;">1</td>
+<td style="text-align: right;">0.6842</td>
+<td>Cross-experiment ensemble</td>
 </tr>
 <tr>
-<td><code>ens_nli_base</code></td>
-<td style="text-align: right;">0.8573</td>
-<td style="text-align: right;"><strong>0.9242</strong></td>
-<td style="text-align: right;">0.8773</td>
-<td style="text-align: right;"><strong>0.6906</strong></td>
-<td style="text-align: right;">5 per-head seeds</td>
+<td><code>ens_hier_gate</code></td>
+<td><code>symmetric_neg</code></td>
+<td style="text-align: right;">0.8697</td>
+<td style="text-align: right;">0.9170</td>
+<td style="text-align: right;">0.8917</td>
+<td style="text-align: right;">0.6783</td>
+<td>Cross-experiment ensemble</td>
 </tr>
 </tbody>
 </table>
-<p>The pre-registered paired bootstrap over dev pair groups favors <code>ens_nli_llm</code>
-over <code>ens_nli_base</code> by +0.0170 weighted F1 (95% CI [+0.0020, +0.0339],
-<code>P_better=0.989</code>). The 7B ensemble does not replace it: versus <code>ens_nli_llm</code>,
-the gain is -0.0019 (95% CI [-0.0134, +0.0099], <code>P_better=0.357</code>). Full
-summary: <code>evidence/research/latest_research_results.md</code>.</p>
+<p><code>symmetric_neg</code> assumes <code>NEGATIVE_OTHER</code> is self-reversing for decoding; it is
+an experimental assumption, not an organizer-defined reverse mapping. Keep
+this distinction explicit and do not treat consistency scores across decoders
+as directly comparable. Full snapshot and archive links are in
+<code>evidence/research/latest_research_results.md</code>.</p>
 <table>
 <thead>
 <tr>
@@ -503,11 +529,11 @@ switch with a shared feature flag so every replica observes it.</p>
 </thead>
 <tbody>
 <tr>
-<td><code>ens_nli_llm</code> latest research result</td>
-<td style="text-align: right;">0.8740</td>
-<td style="text-align: right;">0.9170</td>
-<td style="text-align: right;">0.8917</td>
-<td>Not packaged or deployed; inference cost unmeasured</td>
+<td><code>ens_nli_dir_llm</code> selected research result (<code>symmetric_neg</code>)</td>
+<td style="text-align: right;">0.8837</td>
+<td style="text-align: right;">0.9314</td>
+<td style="text-align: right;">0.9061</td>
+<td>Weights not packaged or deployed; inference cost unmeasured</td>
 </tr>
 <tr>
 <td>TF-IDF, <code>/v1/pairs</code> (reproduced)</td>
@@ -527,7 +553,7 @@ switch with a shared feature flag so every replica observes it.</p>
 </table>
 <p>The deployed default configuration starts at the TF-IDF row and falls back to
 the heuristic row. The separate legacy GPU profile starts at DeBERTa and uses
-all three packaged tiers; it is not <code>ens_nli_llm</code>. The TF-IDF row is the
+all three packaged tiers; it is not the selected hierarchical research model. The TF-IDF row is the
 default configuration's <code>/v1/pairs</code> score; raw <code>/v1/nli</code> is
 0.6253 / 0.8809 / 0.6715. The ladder is intentionally graceful: availability is preserved at every rung,
 and the loss is a quality degradation the caller can see via <code>degraded</code> and
@@ -1099,9 +1125,9 @@ proposed AWS Budgets at $20 actual / $10 forecast, a $50 cap, spot for GPUs,
 are recommendations in this design, not evidence that an AWS Budget was
 created; the measured demo used free GitHub Codespaces quota.</p>
 <p>The AWS GPU unit-cost figures assume the legacy single-DeBERTa profile. They do
-not include the latest <code>ens_nli_llm</code> Qwen + DeBERTa research ensemble. Its
-weights are unavailable in the supplied archive, so its service throughput and
-cost per 1,000 requests have not been measured or priced.</p>
+not include the selected hierarchical NLI + Qwen2.5-1.5B LoRA research ensemble.
+Its weights are unavailable in the supplied archive, so its service throughput
+and cost per 1,000 requests have not been measured or priced.</p>
 <hr />
 <h2>11. Security and operations</h2>
 <ul>
@@ -1140,7 +1166,7 @@ failure drill, scale, incident checklist, teardown.</p>
 <td><strong>measured</strong> on the official split</td>
 </tr>
 <tr>
-<td>Latest notebook research selection <code>ens_nli_llm</code>: 0.8740 weighted F1, 0.9170 SoftCons, 0.8917 HardCons</td>
+<td>Latest hierarchical research primary <code>ens_nli_dir_llm</code>: 0.8837 weighted F1, 0.9314 SoftCons, 0.9061 HardCons (<code>symmetric_neg</code>; component seeds 42/43/44; weights not packaged)</td>
 <td><strong>measured on dev only</strong>; weights absent from the archive and not in the service</td>
 </tr>
 <tr>

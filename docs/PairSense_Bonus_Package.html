@@ -49,8 +49,8 @@ strong { color: #12253f; }
     <p><b>System design</b> &middot; architecture, resilience, load test, failure drill, cost model<br>
     <b>Business plan</b> &middot; product, market, pricing, milestones, ask<br>
     <b>Runbook</b> &middot; deploy, verify, rollback, teardown</p>
-    <p>Latest research: <code>ens_nli_llm</code> &middot; dev weighted F1 <b>0.8740</b>
-    &middot; SoftCons <b>0.9170</b> &middot; weights not included in this package<br>
+    <p>Selected research primary: <code>ens_nli_dir_llm</code> &middot; dev weighted F1 <b>0.8837</b>
+    &middot; SoftCons <b>0.9314</b> &middot; HardCons <b>0.9061</b> &middot; symmetric_neg<br>
     Deployed demo: TF-IDF &rarr; heuristic &middot; FastAPI + micro-batching + Redis/LRU + fallback ladder</p>
     <p style="margin-top:26pt">Bonus deployment package &middot; December 2026</p>
   </div>
@@ -71,11 +71,11 @@ strong { color: #12253f; }
 </tr>
 <tr>
 <td><strong>Latest research model</strong></td>
-<td><code>ens_nli_llm</code>: NLI DeBERTa heads + Qwen2.5-1.5B LoRA · weighted F1 0.8740 on dev · <code>reversible_only</code></td>
+<td><code>ens_nli_dir_llm</code>: directional NLI + Qwen2.5-1.5B LoRA · weighted F1 0.8837 on dev · <code>symmetric_neg</code></td>
 </tr>
 <tr>
 <td><strong>Latest model availability</strong></td>
-<td>Research result only; weights are not present in the supplied results archive and are not deployed here</td>
+<td>Research result only; component weights are not packaged for serving and are not deployed here</td>
 </tr>
 <tr>
 <td><strong>Artifact (default)</strong></td>
@@ -91,7 +91,7 @@ strong { color: #12253f; }
 </tr>
 <tr>
 <td><strong>Live demo</strong></td>
-<td><code>https://statistics-technical-refinance-pcs.trycloudflare.com</code> (HTTP 200 checked 2026-12-13; temporary free tunnel)</td>
+<td>No active public URL verified (latest shared Quick Tunnel hostname failed DNS resolution on 2026-12-19; see <code>evidence/cloud/current_endpoint_check.txt</code>)</td>
 </tr>
 <tr>
 <td><strong>SLO</strong></td>
@@ -133,56 +133,82 @@ clearly labelled as <em>modelled</em> numbers, not measured ones.</p>
 The order carries meaning: "a man is playing a guitar" → "a man is playing an
 instrument" is a forward entailment, while the reverse pair is a backward
 entailment. <code>NEGATIVE_OTHER</code> has no official reverse.</p>
-<p>The latest research selection is <code>ens_nli_llm</code>: the NLI-pretrained DeBERTa
-four-way and directional heads averaged with a Qwen2.5-1.5B LoRA member. Its
-official development metrics below use <code>reversible_only</code> decoding on 660 rows
-(277 reversible pairs). This result is from the supplied 2026-12-13 results
-archive; it is <strong>not the model currently deployed</strong>. The archive contains no
-model weights. The public service and all capacity/failure measurements still
-use the packaged TF-IDF -&gt; heuristic ladder.</p>
+<p>The strongest repeat-seed result in the supplied research snapshot is the
+pre-registered hierarchical-run primary <code>ens_nli_dir_llm</code>. Its official
+metrics use <code>symmetric_neg</code> decoding on all 660 development rows. Its member
+models were trained with seeds 42, 43 and 44; the score is one ensemble over
+those members, not three independent ensemble scores. The lex-run archive has
+<code>QUICK=true</code>: its best result <code>ens_plus_rl</code> is a one-seed result using
+<code>reversible_only</code>. Since decoding and run breadth differ, this is not a
+controlled head-to-head comparison. The hierarchical archive contains no
+model weights, so research results are not deployed; all API capacity and
+failure measurements still apply only to the packaged TF-IDF -&gt; heuristic
+ladder.</p>
 <table>
 <thead>
 <tr>
 <th>Research candidate</th>
+<th>Decoder</th>
 <th style="text-align: right;">Weighted F1</th>
 <th style="text-align: right;">SoftCons</th>
 <th style="text-align: right;">HardCons</th>
 <th style="text-align: right;">NEG F1</th>
-<th style="text-align: right;">Seeds</th>
+<th>Evidence scope</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><strong><code>ens_nli_llm</code> (primary)</strong></td>
-<td style="text-align: right;"><strong>0.8740</strong></td>
-<td style="text-align: right;">0.9170</td>
-<td style="text-align: right;"><strong>0.8917</strong></td>
-<td style="text-align: right;">0.6900</td>
-<td style="text-align: right;">3 LoRA member seeds</td>
+<td><strong><code>ens_nli_dir_llm</code> (pre-registered primary)</strong></td>
+<td><code>symmetric_neg</code></td>
+<td style="text-align: right;"><strong>0.8837</strong></td>
+<td style="text-align: right;"><strong>0.9314</strong></td>
+<td style="text-align: right;"><strong>0.9061</strong></td>
+<td style="text-align: right;"><strong>0.7143</strong></td>
+<td>Full run; 3-seed components</td>
 </tr>
 <tr>
-<td><code>ens_nli_llm7b</code></td>
-<td style="text-align: right;">0.8720</td>
-<td style="text-align: right;">0.9170</td>
+<td><code>ens_plus_rl</code> (lex run)</td>
+<td><code>reversible_only</code></td>
+<td style="text-align: right;">0.8777</td>
+<td style="text-align: right;">0.9314</td>
+<td style="text-align: right;">0.9061</td>
+<td style="text-align: right;">0.6977</td>
+<td>QUICK; seed 42 only</td>
+</tr>
+<tr>
+<td><code>ens_nli_llm</code> (lex run)</td>
+<td><code>reversible_only</code></td>
+<td style="text-align: right;">0.8730</td>
+<td style="text-align: right;">0.9097</td>
+<td style="text-align: right;">0.8881</td>
+<td style="text-align: right;">0.6810</td>
+<td>QUICK; seed 42 only</td>
+</tr>
+<tr>
+<td><code>ens_hier_joint</code></td>
+<td><code>symmetric_neg</code></td>
+<td style="text-align: right;">0.8724</td>
+<td style="text-align: right;">0.9206</td>
 <td style="text-align: right;">0.8953</td>
-<td style="text-align: right;">0.6726</td>
-<td style="text-align: right;">1</td>
+<td style="text-align: right;">0.6842</td>
+<td>Cross-experiment ensemble</td>
 </tr>
 <tr>
-<td><code>ens_nli_base</code></td>
-<td style="text-align: right;">0.8573</td>
-<td style="text-align: right;"><strong>0.9242</strong></td>
-<td style="text-align: right;">0.8773</td>
-<td style="text-align: right;"><strong>0.6906</strong></td>
-<td style="text-align: right;">5 per-head seeds</td>
+<td><code>ens_hier_gate</code></td>
+<td><code>symmetric_neg</code></td>
+<td style="text-align: right;">0.8697</td>
+<td style="text-align: right;">0.9170</td>
+<td style="text-align: right;">0.8917</td>
+<td style="text-align: right;">0.6783</td>
+<td>Cross-experiment ensemble</td>
 </tr>
 </tbody>
 </table>
-<p>The pre-registered paired bootstrap over dev pair groups favors <code>ens_nli_llm</code>
-over <code>ens_nli_base</code> by +0.0170 weighted F1 (95% CI [+0.0020, +0.0339],
-<code>P_better=0.989</code>). The 7B ensemble does not replace it: versus <code>ens_nli_llm</code>,
-the gain is -0.0019 (95% CI [-0.0134, +0.0099], <code>P_better=0.357</code>). Full
-summary: <code>evidence/research/latest_research_results.md</code>.</p>
+<p><code>symmetric_neg</code> assumes <code>NEGATIVE_OTHER</code> is self-reversing for decoding; it is
+an experimental assumption, not an organizer-defined reverse mapping. Keep
+this distinction explicit and do not treat consistency scores across decoders
+as directly comparable. Full snapshot and archive links are in
+<code>evidence/research/latest_research_results.md</code>.</p>
 <table>
 <thead>
 <tr>
@@ -517,11 +543,11 @@ switch with a shared feature flag so every replica observes it.</p>
 </thead>
 <tbody>
 <tr>
-<td><code>ens_nli_llm</code> latest research result</td>
-<td style="text-align: right;">0.8740</td>
-<td style="text-align: right;">0.9170</td>
-<td style="text-align: right;">0.8917</td>
-<td>Not packaged or deployed; inference cost unmeasured</td>
+<td><code>ens_nli_dir_llm</code> selected research result (<code>symmetric_neg</code>)</td>
+<td style="text-align: right;">0.8837</td>
+<td style="text-align: right;">0.9314</td>
+<td style="text-align: right;">0.9061</td>
+<td>Weights not packaged or deployed; inference cost unmeasured</td>
 </tr>
 <tr>
 <td>TF-IDF, <code>/v1/pairs</code> (reproduced)</td>
@@ -541,7 +567,7 @@ switch with a shared feature flag so every replica observes it.</p>
 </table>
 <p>The deployed default configuration starts at the TF-IDF row and falls back to
 the heuristic row. The separate legacy GPU profile starts at DeBERTa and uses
-all three packaged tiers; it is not <code>ens_nli_llm</code>. The TF-IDF row is the
+all three packaged tiers; it is not the selected hierarchical research model. The TF-IDF row is the
 default configuration's <code>/v1/pairs</code> score; raw <code>/v1/nli</code> is
 0.6253 / 0.8809 / 0.6715. The ladder is intentionally graceful: availability is preserved at every rung,
 and the loss is a quality degradation the caller can see via <code>degraded</code> and
@@ -1113,9 +1139,9 @@ proposed AWS Budgets at $20 actual / $10 forecast, a $50 cap, spot for GPUs,
 are recommendations in this design, not evidence that an AWS Budget was
 created; the measured demo used free GitHub Codespaces quota.</p>
 <p>The AWS GPU unit-cost figures assume the legacy single-DeBERTa profile. They do
-not include the latest <code>ens_nli_llm</code> Qwen + DeBERTa research ensemble. Its
-weights are unavailable in the supplied archive, so its service throughput and
-cost per 1,000 requests have not been measured or priced.</p>
+not include the selected hierarchical NLI + Qwen2.5-1.5B LoRA research ensemble.
+Its weights are unavailable in the supplied archive, so its service throughput
+and cost per 1,000 requests have not been measured or priced.</p>
 <hr />
 <h2>11. Security and operations</h2>
 <ul>
@@ -1154,7 +1180,7 @@ failure drill, scale, incident checklist, teardown.</p>
 <td><strong>measured</strong> on the official split</td>
 </tr>
 <tr>
-<td>Latest notebook research selection <code>ens_nli_llm</code>: 0.8740 weighted F1, 0.9170 SoftCons, 0.8917 HardCons</td>
+<td>Latest hierarchical research primary <code>ens_nli_dir_llm</code>: 0.8837 weighted F1, 0.9314 SoftCons, 0.9061 HardCons (<code>symmetric_neg</code>; component seeds 42/43/44; weights not packaged)</td>
 <td><strong>measured on dev only</strong>; weights absent from the archive and not in the service</td>
 </tr>
 <tr>
@@ -1259,7 +1285,7 @@ python scripts/build_docs.py
 <p>RAG, agent and observability teams need to check whether generated claims are supported by source phrases. LLM judges can be costly, slow and inconsistent when inputs are reversed. Generic NLI models often hide direction. Building a reliable serving stack with fallbacks, monitoring and batching is work most product teams do not want to own.</p>
 <h2>2. Product and model role</h2>
 <p>PairSense exposes <code>/v1/nli</code> for one ordered pair, <code>/v1/nli:batch</code> for batches, and <code>/v1/pairs</code> for reversal-aware results with four labels and probabilities. Responses identify the serving tier and whether it degraded. The live demo uses the packaged TF-IDF -&gt; heuristic ladder; on the official dev split, <code>/v1/pairs</code> scores 0.629 weighted F1, 0.910 SoftCons and 0.686 HardCons. The Codespaces host sustained 300 concurrent users at 406.7 req/s, p95 470 ms and 0.07% errors; the fallback drill served 106,971 pairs with no errors.</p>
-<p>The latest research selection, <code>ens_nli_llm</code> (NLI DeBERTa heads plus Qwen2.5-1.5B LoRA), scored 0.874 weighted F1 on dev and met its pre-registered comparison rule. Its weights are absent from the supplied archive, so it is not deployed and has no measured serving cost or capacity. The latest issued <a href="https://statistics-technical-refinance-pcs.trycloudflare.com/docs">demo docs</a> were health-checked on 2026-12-13; Quick Tunnel URLs are temporary.</p>
+<p>The selected research result is the pre-registered hierarchical-run primary <code>ens_nli_dir_llm</code>: 0.8837 weighted F1, 0.9314 SoftCons and 0.9061 HardCons on dev with <code>symmetric_neg</code> decoding. Its NLI and Qwen2.5-1.5B LoRA components use seeds 42/43/44. A separate lex QUICK run scored 0.8777 for <code>ens_plus_rl</code> with one seed and a different decoder, so it is not a controlled comparison. The hierarchical archive contains no serving weights; the research model is not deployed and has no measured serving cost or capacity. The latest shared Quick Tunnel URL failed DNS resolution on 2026-12-19; no public demo URL is currently verified. The local API was started and checked on 127.0.0.1:8001.</p>
 <h2>3. Market, alternatives and pricing</h2>
 <p><strong>Beachhead:</strong> developer tools, enterprise search and AI-observability vendors running high-volume RAG or agent products. A working bottom-up estimate assumes 50,000 teams and $200/month average verification spend, or about $120M/year; this is a planning hypothesis, not a measured market study.</p>
 <table>
@@ -1324,7 +1350,7 @@ python scripts/build_docs.py
 </tr>
 </tbody>
 </table>
-<p>The AWS estimate for the <strong>legacy single-DeBERTa GPU path</strong> is $0.008–$0.012 per 1,000 requests at planning load, versus $0.10–$0.20 list pricing. It uses estimated GPU throughput and AWS list prices; it is not a measured unit cost for <code>ens_nli_llm</code>. The latest ensemble must be deployed and load-tested before quoting its cost or margin.</p>
+<p>The AWS estimate for the <strong>legacy single-DeBERTa GPU path</strong> is $0.008–$0.012 per 1,000 requests at planning load, versus $0.10–$0.20 list pricing. It uses estimated GPU throughput and AWS list prices; it is not a measured unit cost for <code>ens_nli_dir_llm</code>. The selected hierarchical ensemble must be deployed and load-tested before quoting its cost or margin.</p>
 <h2>4. Go-to-market and viability</h2>
 <p>Start with open API documentation, a public benchmark and a 10k-request free tier. Add LangChain, LlamaIndex and Langfuse integrations; recruit five design partners for weekly feedback. Target API GA and five partners in Q1, integrations and self-serve billing in Q2, enterprise pilot in Q3, and three enterprise contracts by Q4. The legacy AWS cost model estimates ~$620/month at launch and ~$1,230/month at growth; roughly 13 Starter or 4 Growth customers cover those modeled costs.</p>
 <h2>5. Risks and next steps</h2>
@@ -1334,7 +1360,7 @@ python scripts/build_docs.py
 <ul>
 <li>TF-IDF throughput: <strong>250 req/s</strong> per CPU pod (measured locally, see load test).</li>
 <li>Legacy single-DeBERTa throughput: <strong>300 req/s</strong> per A10G (engineering estimate, not measured here).</li>
-<li>The latest research primary <code>ens_nli_llm</code> (NLI DeBERTa heads + Qwen2.5-1.5B LoRA) is not included in these stages. Its weights are absent from the results archive; no throughput or cost per 1k requests has been measured for it.</li>
+<li>The selected hierarchical research primary <code>ens_nli_dir_llm</code> (directional NLI + Qwen2.5-1.5B LoRA) is not included in these stages. Its component weights are not packaged in the selected results archive; no throughput or cost per 1k requests has been measured for it.</li>
 <li>A request here is one <code>POST /v1/nli</code> (one ordered pair). A <code>POST /v1/pairs</code> call counts as two.</li>
 <li>730 hours per month; no reserved instances, savings plans or free-tier credits.</li>
 <li><strong>Planning traffic</strong> is the assumed <em>average</em> load used for unit economics; it is deliberately well below provisioned peak because fixed capacity is sized for bursts.</li>
@@ -1543,7 +1569,7 @@ python scripts/build_docs.py
 <li><strong>Cloudflare Quick Tunnel:</strong> $0, account-free HTTPS ingress. It is ephemeral, has no SLA, and is not a production load balancer.</li>
 <li><strong>GitHub Actions:</strong> the external Locust runner is free for a public repository. The raw run is retained as a workflow artifact.</li>
 <li><strong>Measured demo cost: $0.00</strong> within the free quota. This path is separate from the AWS Stage A/B/C model above; it is a validation demo, not the production bill.</li>
-<li>The live demo and measured capacity/failure drills serve the packaged TF-IDF -&gt; heuristic ladder, not the latest <code>ens_nli_llm</code> research ensemble.</li>
+<li>The live demo and measured capacity/failure drills serve the packaged TF-IDF -&gt; heuristic ladder, not the selected <code>ens_nli_dir_llm</code> research ensemble.</li>
 </ul>
 <h2>Guardrails</h2>
 <ul>
@@ -1608,7 +1634,7 @@ GPU configuration:</p>
    <code>tfidf</code> and <code>heuristic</code>; if the primary failed, it reports the load error and
    <code>primary_loaded=false</code>.</li>
 </ol>
-<p>The latest research selection, <code>ens_nli_llm</code>, is not a serving profile in this
+<p>The selected research primary, <code>ens_nli_dir_llm</code>, is not a serving profile in this
 package. The supplied results archive contains no model weights, and the API
 does not load the Qwen + DeBERTa ensemble. Export and package its weights, add
 and validate an inference profile, then repeat capacity and fallback tests
@@ -1740,15 +1766,13 @@ kubectl -n pairsense scale deploy/pairsense-api --replicas=4
 <hr />
 <h2>4. Live demo and failure drill</h2>
 <h3>4.1 One-command live demo (including the kill switch)</h3>
-<p>The latest issued free demo URL is
-<code>https://statistics-technical-refinance-pcs.trycloudflare.com</code> (health, docs
-and OpenAPI returned HTTP 200 on 2026-12-13). Quick Tunnel URLs are temporary;
-after restarting the tunnel, read the new hostname from <code>~/cloudflared.log</code> and
-replace <code>BASE_URL</code> below. The direct Codespaces fallback is
-<code>https://pairsense-demo-7v5vvvw6qj6rfw6vr-8000.app.github.dev</code>. The public
-inference key is <code>pairsense-demo-2026</code>; the admin token is private. For the full
+<p>The last Quick Tunnel hostname checked on 2026-12-19 did not resolve, and the
+Codespaces fallback has not been verified. Start a new Codespace and tunnel,
+then set <code>BASE_URL</code> to the new HTTPS hostname before running these commands.
+The public inference key is <code>pairsense-demo-2026</code>; the admin token is private.
+For the full
 demo, with the operator's admin token:</p>
-<pre><code class="language-bash">export BASE_URL=&quot;https://statistics-technical-refinance-pcs.trycloudflare.com&quot;
+<pre><code class="language-bash">export BASE_URL=&quot;https://&lt;new-quick-tunnel-hostname&gt;&quot;
 export API_KEY=&quot;pairsense-demo-2026&quot;   # public demo key, inference only
 export ADMIN_TOKEN=&quot;&lt;private ADMIN_TOKEN&gt;&quot;
 python scripts/demo.py --base-url &quot;$BASE_URL&quot; \
