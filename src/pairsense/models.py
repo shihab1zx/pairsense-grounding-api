@@ -273,6 +273,10 @@ class Ladder:
 def _load_primary(settings, model_id: str | None = None) -> Tier:
     path = settings.resolve(settings.primary_path)
     kind = settings.primary_kind.lower()
+    if kind == "ensemble":
+        from .ensemble import EnsembleTier
+
+        return EnsembleTier(path, device=settings.device, batch_size=settings.inference_batch_size)
     if kind == "deberta":
         return DebertaTier(
             path,
@@ -319,15 +323,16 @@ def build_ladder(settings) -> tuple[Ladder, dict]:
         meta["primary_error"] = f"{type(exc).__name__}: {exc}"
         logger.warning("primary model unavailable: %s", meta["primary_error"])
 
-    try:
-        fallback = _load_fallback(settings)
-        if not tiers or fallback.model_id != tiers[0].model_id:
-            tiers.append(fallback)
-        meta["fallback_model"] = fallback.model_id
-        logger.info("loaded fallback tier: %s (%s)", fallback.model_id, fallback.name)
-    except Exception as exc:  # noqa: BLE001
-        meta["fallback_error"] = f"{type(exc).__name__}: {exc}"
-        logger.warning("fallback model unavailable: %s", meta["fallback_error"])
+    if settings.fallback_kind.lower() != "none":
+        try:
+            fallback = _load_fallback(settings)
+            if not tiers or fallback.model_id != tiers[0].model_id:
+                tiers.append(fallback)
+            meta["fallback_model"] = fallback.model_id
+            logger.info("loaded fallback tier: %s (%s)", fallback.model_id, fallback.name)
+        except Exception as exc:  # noqa: BLE001
+            meta["fallback_error"] = f"{type(exc).__name__}: {exc}"
+            logger.warning("fallback model unavailable: %s", meta["fallback_error"])
 
     if settings.heuristic_enabled and all(tier.name != "heuristic" for tier in tiers):
         tiers.append(HeuristicTier())

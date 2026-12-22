@@ -17,6 +17,7 @@ venv/
 models/*.bin
 models/*.safetensors
 models/deberta_cons_l1.0/
+models/ens_plus_rl/
 !models/tfidf_directional.joblib
 
 # Runtime output

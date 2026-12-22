@@ -8,3 +8,6 @@ venv
 evidence/loadtest/*.csv
 evidence/loadtest/*.html
 docs/*.pdf
+models/ens_plus_rl
+models/deberta_cons_l1.0
+tmp
